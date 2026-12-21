@@ -192,16 +192,16 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 4px 10px;
       border-radius: 12px;
-      min-width: 52px;
+      min-width: 64px;
     }
     .nav-btn span.icon { font-size: 1.2rem; }
     .nav-btn.active {
@@ -364,32 +364,8 @@
 </header>
 
 <main>
-  <!-- TAB 1: 航班住宿 -->
-  <section id="tab-flight" class="tab-panel active">
-    <div class="card">
-      <div class="card-title">去程航班資訊</div>
-      <div class="grid-2">
-        <div><label>航空公司 / 班機編號</label><input id="f-out-no" oninput="updateField('flightOut','no',this.value)" placeholder="尚未填寫"></div>
-        <div><label>出發日期</label><input id="f-out-date" oninput="updateField('flightOut','date',this.value)" placeholder="12/29"></div>
-        <div><label>出發機場與時間</label><input id="f-out-dep" oninput="updateField('flightOut','dep',this.value)" placeholder="例如：TPE"></div>
-        <div><label>抵達機場與時間</label><input id="f-out-arr" oninput="updateField('flightOut','arr',this.value)" placeholder="例如：NRT"></div>
-      </div>
-      <label>備註（訂位代號 / 行李額度）</label>
-      <textarea id="f-out-note" rows="2" oninput="updateField('flightOut','note',this.value)" placeholder="選填"></textarea>
-    </div>
-
-    <div class="card">
-      <div class="card-title">回程航班資訊</div>
-      <div class="grid-2">
-        <div><label>航空公司 / 班機編號</label><input id="f-in-no" oninput="updateField('flightIn','no',this.value)" placeholder="尚未填寫"></div>
-        <div><label>回程日期</label><input id="f-in-date" oninput="updateField('flightIn','date',this.value)" placeholder="1/5"></div>
-        <div><label>出發機場與時間</label><input id="f-in-dep" oninput="updateField('flightIn','dep',this.value)" placeholder="例如：NRT"></div>
-        <div><label>抵達機場與時間</label><input id="f-in-arr" oninput="updateField('flightIn','arr',this.value)" placeholder="例如：TPE"></div>
-      </div>
-      <label>備註（訂位代號 / 行李額度）</label>
-      <textarea id="f-in-note" rows="2" oninput="updateField('flightIn','note',this.value)" placeholder="選填"></textarea>
-    </div>
-
+  <!-- TAB 1: 住宿 -->
+  <section id="tab-hotel" class="tab-panel active">
     <div class="card">
       <div class="card-title">住宿 1</div>
       <div class="grid-2">
@@ -429,16 +405,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: 交通 -->
-  <section id="tab-transport" class="tab-panel">
-    <div class="card">
-      <div class="card-title">交通筆記與乘車資訊</div>
-      <label>機場往返 / 地鐵券 / 西瓜卡備註</label>
-      <textarea id="transport-note" rows="8" oninput="updateTransport(this.value)" placeholder="紀錄成田機場進市區路線、Suica/PASMO、計程車叫車注意事項等..."></textarea>
-    </div>
-  </section>
-
-  <!-- TAB 4: 記帳 -->
+  <!-- TAB 3: 記帳 -->
   <section id="tab-expense" class="tab-panel">
     <div class="summary-grid">
       <div class="summary-box">
@@ -467,7 +434,6 @@
             <option value="住宿">住宿</option>
             <option value="門票">門票</option>
             <option value="伴手禮">伴手禮</option>
-            <option value="交通">交通</option>
             <option value="其他">自行輸入</option>
           </select>
         </div>
@@ -494,7 +460,7 @@
     </div>
   </section>
 
-  <!-- TAB 5: 行李準備 -->
+  <!-- TAB 4: 行李準備 -->
   <section id="tab-packing" class="tab-panel">
     <div class="card">
       <div class="card-title">
@@ -509,63 +475,43 @@
       <div id="pack-list"></div>
     </div>
   </section>
-
-  <!-- TAB 6: 打卡地點 -->
-  <section id="tab-spots" class="tab-panel">
-    <div class="card">
-      <div class="card-title">新增打卡 / 必去地點</div>
-      <div class="grid-2">
-        <div><label>地點名稱</label><input id="spot-name" placeholder="例如：渋谷スカイ"></div>
-        <div><label>照片網址（選填）</label><input id="spot-img" placeholder="https://..."></div>
-      </div>
-      <label>Google Maps 網址 / 備註</label>
-      <input id="spot-note" placeholder="貼上地圖連結或拍照重點">
-      <button class="btn" style="width:100%;" onclick="addSpot()">加入打卡清單</button>
-    </div>
-    <div id="spot-list"></div>
-  </section>
 </main>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('flight', this)"><span class="icon">✈️</span>航班住宿</button>
+  <button class="nav-btn active" onclick="switchTab('hotel', this)"><span class="icon">🏨</span>住宿</button>
   <button class="nav-btn" onclick="switchTab('itinerary', this)"><span class="icon">🗓️</span>行程</button>
-  <button class="nav-btn" onclick="switchTab('transport', this)"><span class="icon">🚃</span>交通</button>
   <button class="nav-btn" onclick="switchTab('expense', this)"><span class="icon">💰</span>記帳</button>
   <button class="nav-btn" onclick="switchTab('packing', this)"><span class="icon">🧳</span>行李</button>
-  <button class="nav-btn" onclick="switchTab('spots', this)"><span class="icon">📸</span>打卡</button>
 </nav>
 
 <div id="toast">已儲存</div>
 
 <script id="embedded-data" type="application/json">
 {
-  "flightOut": { "no": "", "date": "12/29", "dep": "", "arr": "", "note": "" },
-  "flightIn": { "no": "", "date": "1/5", "dep": "", "arr": "", "note": "" },
   "hotels": [
     { "name": "Dream dwell", "dates": "", "addr": "", "note": "" },
     { "name": "", "dates": "", "addr": "", "note": "" }
   ],
-  "transportNote": "",
   "days": [
-    { "day": 1, "date": "12/29", "hotel": "Dream dwell", "stops": [{ "name": "永旺夢樂城（成田）", "time": "", "transport": "巴士 / 步行", "duration": "" }] },
+    { "day": 1, "date": "12/29", "hotel": "Dream dwell", "stops": [{ "name": "永旺夢樂城（成田）", "time": "", "duration": "" }] },
     { "day": 2, "date": "12/30", "hotel": "Dream dwell", "stops": [
-      { "name": "四股須賀神社", "time": "", "transport": "", "duration": "" },
-      { "name": "大耳狗樂園", "time": "", "transport": "", "duration": "" },
-      { "name": "新宿", "time": "", "transport": "", "duration": "" },
-      { "name": "甜品店", "time": "", "transport": "", "duration": "" }
+      { "name": "四股須賀神社", "time": "", "duration": "" },
+      { "name": "大耳狗樂園", "time": "", "duration": "" },
+      { "name": "新宿", "time": "", "duration": "" },
+      { "name": "甜品店", "time": "", "duration": "" }
     ]},
-    { "day": 3, "date": "12/31", "hotel": "Dream dwell", "stops": [{ "name": "澀谷", "time": "", "transport": "", "duration": "" }] },
+    { "day": 3, "date": "12/31", "hotel": "Dream dwell", "stops": [{ "name": "澀谷", "time": "", "duration": "" }] },
     { "day": 4, "date": "1/1", "hotel": "Dream dwell", "stops": [
-      { "name": "淺草神社", "time": "", "transport": "", "duration": "" },
-      { "name": "秋葉原", "time": "", "transport": "", "duration": "" }
+      { "name": "淺草神社", "time": "", "duration": "" },
+      { "name": "秋葉原", "time": "", "duration": "" }
     ]},
-    { "day": 5, "date": "1/2", "hotel": "Dream dwell", "stops": [{ "name": "鎌倉", "time": "", "transport": "", "duration": "" }] },
+    { "day": 5, "date": "1/2", "hotel": "Dream dwell", "stops": [{ "name": "鎌倉", "time": "", "duration": "" }] },
     { "day": 6, "date": "1/3", "hotel": "Dream dwell", "stops": [
-      { "name": "joypolis", "time": "", "transport": "", "duration": "" },
-      { "name": "芝公園", "time": "", "transport": "", "duration": "" }
+      { "name": "joypolis", "time": "", "duration": "" },
+      { "name": "芝公園", "time": "", "duration": "" }
     ]},
-    { "day": 7, "date": "1/4", "hotel": "Dream dwell", "stops": [{ "name": "東京迪士尼海洋", "time": "", "transport": "", "duration": "" }] },
-    { "day": 8, "date": "1/5", "hotel": "", "stops": [{ "name": "待定", "time": "", "transport": "", "duration": "" }] }
+    { "day": 7, "date": "1/4", "hotel": "Dream dwell", "stops": [{ "name": "東京迪士尼海洋", "time": "", "duration": "" }] },
+    { "day": 8, "date": "1/5", "hotel": "", "stops": [{ "name": "待定", "time": "", "duration": "" }] }
   ],
   "expenses": [],
   "packing": [
@@ -573,13 +519,12 @@
     { "text": "日幣現金 / 信用卡", "done": false },
     { "text": "行動電源 / 充電線", "done": false },
     { "text": "保暖衣物 / 發熱衣", "done": false }
-  ],
-  "spots": []
+  ]
 }
 </script>
 
 <script>
-  const STORAGE_KEY = 'tokyo_travel_notebook_v1';
+  const STORAGE_KEY = 'tokyo_travel_notebook_v2';
   let state;
   let currentDayIdx = 0;
 
@@ -610,20 +555,8 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Flight & Hotel
-  function renderFlightHotel() {
-    document.getElementById('f-out-no').value = state.flightOut.no || '';
-    document.getElementById('f-out-date').value = state.flightOut.date || '';
-    document.getElementById('f-out-dep').value = state.flightOut.dep || '';
-    document.getElementById('f-out-arr').value = state.flightOut.arr || '';
-    document.getElementById('f-out-note').value = state.flightOut.note || '';
-
-    document.getElementById('f-in-no').value = state.flightIn.no || '';
-    document.getElementById('f-in-date').value = state.flightIn.date || '';
-    document.getElementById('f-in-dep').value = state.flightIn.dep || '';
-    document.getElementById('f-in-arr').value = state.flightIn.arr || '';
-    document.getElementById('f-in-note').value = state.flightIn.note || '';
-
+  // Hotel
+  function renderHotel() {
     document.getElementById('h1-name').value = state.hotels[0]?.name || '';
     document.getElementById('h1-dates').value = state.hotels[0]?.dates || '';
     document.getElementById('h1-addr').value = state.hotels[0]?.addr || '';
@@ -633,20 +566,10 @@
     document.getElementById('h2-dates').value = state.hotels[1]?.dates || '';
     document.getElementById('h2-addr').value = state.hotels[1]?.addr || '';
     document.getElementById('h2-note').value = state.hotels[1]?.note || '';
-
-    document.getElementById('transport-note').value = state.transportNote || '';
   }
 
-  function updateField(group, key, val) {
-    state[group][key] = val;
-    saveState();
-  }
   function updateHotel(idx, key, val) {
     state.hotels[idx][key] = val;
-    saveState();
-  }
-  function updateTransport(val) {
-    state.transportNote = val;
     saveState();
   }
 
@@ -686,10 +609,8 @@
         <input value="${escapeHtml(s.name)}" oninput="updateStop(${idx}, 'name', this.value)" placeholder="輸入景點名稱">
         <div class="grid-2">
           <div><label>時間（選填）</label><input value="${escapeHtml(s.time || '')}" oninput="updateStop(${idx}, 'time', this.value)" placeholder="例如：10:00"></div>
-          <div><label>交通方式</label><input value="${escapeHtml(s.transport || '')}" oninput="updateStop(${idx}, 'transport', this.value)" placeholder="地鐵 / 巴士 / 步行"></div>
+          <div><label>預計停留時間</label><input value="${escapeHtml(s.duration || '')}" oninput="updateStop(${idx}, 'duration', this.value)" placeholder="例如：2 小時"></div>
         </div>
-        <label>預計停留時間</label>
-        <input value="${escapeHtml(s.duration || '')}" oninput="updateStop(${idx}, 'duration', this.value)" placeholder="例如：2 小時">
       `;
       list.appendChild(el);
     });
@@ -700,7 +621,7 @@
     saveState();
   }
   function addStop() {
-    state.days[currentDayIdx].stops.push({ name: "", time: "", transport: "", duration: "" });
+    state.days[currentDayIdx].stops.push({ name: "", time: "", duration: "" });
     saveState();
     renderItinerary();
   }
@@ -817,43 +738,6 @@
     document.getElementById('pack-progress-fill').style.width = total ? `${(doneCount/total)*100}%` : '0%';
   }
 
-  // Spots
-  function addSpot() {
-    const name = document.getElementById('spot-name').value.trim();
-    const img = document.getElementById('spot-img').value.trim();
-    const note = document.getElementById('spot-note').value.trim();
-    if (!name) { showToast('請輸入地點名稱'); return; }
-    state.spots.push({ name, img, note });
-    document.getElementById('spot-name').value = '';
-    document.getElementById('spot-img').value = '';
-    document.getElementById('spot-note').value = '';
-    saveState();
-    renderSpots();
-    showToast('已加入打卡地點');
-  }
-  function deleteSpot(idx) {
-    state.spots.splice(idx, 1);
-    saveState();
-    renderSpots();
-  }
-  function renderSpots() {
-    const list = document.getElementById('spot-list');
-    list.innerHTML = state.spots.length ? '' : '<div class="card card-dashed" style="text-align:center; color:var(--muted);">尚未新增打卡地點</div>';
-    state.spots.forEach((s, idx) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="card-title">
-          <span>${escapeHtml(s.name)}</span>
-          <button class="btn btn-danger btn-sm" onclick="deleteSpot(${idx})">刪除</button>
-        </div>
-        ${s.img ? `<img src="${escapeHtml(s.img)}" style="width:100%; border-radius:12px; margin-bottom:8px; max-height:220px; object-fit:cover;" alt="">` : ''}
-        <div style="font-size:0.88rem; color:var(--muted); word-break:break-all;">${escapeHtml(s.note)}</div>
-      `;
-      list.appendChild(card);
-    });
-  }
-
   // Export latest HTML with embedded data
   function exportHTML() {
     const dataScript = document.getElementById('embedded-data');
@@ -876,11 +760,10 @@
   }
 
   loadState();
-  renderFlightHotel();
+  renderHotel();
   renderItinerary();
   renderExpenses();
   renderPacking();
-  renderSpots();
 </script>
 </body>
 </html>
