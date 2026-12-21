@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>東京旅遊手冊 12/29 - 1/5</title>
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --card: #ffffff;
+      --primary: #4a90d9;
+      --primary-light: #d6e9ff;
+      --primary-dark: #2c6cb0;
+      --accent: #7ab8f5;
+      --text: #2a3f54;
+      --muted: #6c8299;
+      --border: #b8d6f5;
+      --danger: #e06666;
+      --success: #5cb85c;
+      --shadow: 0 4px 12px rgba(74, 144, 217, 0.14);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#cbe2fb 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--text);
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #68aaf0 0%, #4a90d9 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.92;
+    }
+    .btn-export {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 2px dashed var(--primary-light);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .btn-export:active { transform: scale(0.96); }
+
+    /* Container */
+    main {
+      max-width: 760px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-dashed {
+      border-style: dashed;
+      background: #f8fbff;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fcfdff;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--border);
+    }
+    .btn-danger {
+      background: #fff0f0;
+      color: var(--danger);
+      border: 1.5px solid #f5c2c2;
+    }
+
+    /* Tabs */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 10px;
+      z-index: 60;
+      box-shadow: 0 -4px 12px rgba(74, 144, 217, 0.1);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 12px;
+      min-width: 52px;
+    }
+    .nav-btn span.icon { font-size: 1.2rem; }
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    /* Day Timeline */
+    .day-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .day-scroll::-webkit-scrollbar { display: none; }
+    .day-chip {
+      flex: 0 0 auto;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      min-width: 72px;
+    }
+    .day-chip.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+    .day-chip .d-num { font-weight: 800; font-size: 0.88rem; }
+    .day-chip .d-date { font-size: 0.72rem; opacity: 0.9; }
+
+    /* Itinerary Item */
+    .stop-item {
+      background: #f8fbff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .stop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stop-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .stop-actions { display: flex; gap: 4px; }
+
+    /* Expense Summary */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-box {
+      background: var(--primary-light);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .summary-box .label { font-size: 0.72rem; color: var(--primary-dark); font-weight: 700; }
+    .summary-box .val { font-size: 1rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .list-row:last-child { border-bottom: none; }
+
+    /* Checklist */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .check-text { flex: 1; font-size: 0.94rem; }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--primary-light);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(42, 63, 84, 0.92);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-wrap">
+      <!-- Cute SVG Mt. Fuji -->
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="30" fill="#ffffff" opacity="0.22"/>
+        <path d="M10 50 L27 20 Q32 14 37 20 L54 50 Z" fill="#d6e9ff" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M22.5 28 L27 20 Q32 14 37 20 L41.5 28 L37 26 L32 30 L27 26 Z" fill="#ffffff"/>
+      </svg>
+      <div>
+        <h1>東京旅遊手冊</h1>
+        <p>12/29 ～ 1/5 ・ 6人同行 ・ Dream dwell</p>
+      </div>
+    </div>
+    <button class="btn-export" onclick="exportHTML()">匯出最新 index.html</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: 航班住宿 -->
+  <section id="tab-flight" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">去程航班資訊</div>
+      <div class="grid-2">
+        <div><label>航空公司 / 班機編號</label><input id="f-out-no" oninput="updateField('flightOut','no',this.value)" placeholder="尚未填寫"></div>
+        <div><label>出發日期</label><input id="f-out-date" oninput="updateField('flightOut','date',this.value)" placeholder="12/29"></div>
+        <div><label>出發機場與時間</label><input id="f-out-dep" oninput="updateField('flightOut','dep',this.value)" placeholder="例如：TPE"></div>
+        <div><label>抵達機場與時間</label><input id="f-out-arr" oninput="updateField('flightOut','arr',this.value)" placeholder="例如：NRT"></div>
+      </div>
+      <label>備註（訂位代號 / 行李額度）</label>
+      <textarea id="f-out-note" rows="2" oninput="updateField('flightOut','note',this.value)" placeholder="選填"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">回程航班資訊</div>
+      <div class="grid-2">
+        <div><label>航空公司 / 班機編號</label><input id="f-in-no" oninput="updateField('flightIn','no',this.value)" placeholder="尚未填寫"></div>
+        <div><label>回程日期</label><input id="f-in-date" oninput="updateField('flightIn','date',this.value)" placeholder="1/5"></div>
+        <div><label>出發機場與時間</label><input id="f-in-dep" oninput="updateField('flightIn','dep',this.value)" placeholder="例如：NRT"></div>
+        <div><label>抵達機場與時間</label><input id="f-in-arr" oninput="updateField('flightIn','arr',this.value)" placeholder="例如：TPE"></div>
+      </div>
+      <label>備註（訂位代號 / 行李額度）</label>
+      <textarea id="f-in-note" rows="2" oninput="updateField('flightIn','note',this.value)" placeholder="選填"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">住宿 1</div>
+      <div class="grid-2">
+        <div><label>飯店 / 住宿名稱</label><input id="h1-name" oninput="updateHotel(0,'name',this.value)"></div>
+        <div><label>入住 / 退房日期</label><input id="h1-dates" oninput="updateHotel(0,'dates',this.value)" placeholder="尚未填寫"></div>
+      </div>
+      <label>地址 / Google Maps 連結</label>
+      <input id="h1-addr" oninput="updateHotel(0,'addr',this.value)" placeholder="尚未填寫">
+      <label>備註（Check-in 時間、房型、訂房編號）</label>
+      <textarea id="h1-note" rows="2" oninput="updateHotel(0,'note',this.value)" placeholder="選填"></textarea>
+    </div>
+
+    <div class="card card-dashed">
+      <div class="card-title">住宿 2（預留欄位）</div>
+      <div class="grid-2">
+        <div><label>飯店 / 住宿名稱</label><input id="h2-name" oninput="updateHotel(1,'name',this.value)" placeholder="尚未填寫"></div>
+        <div><label>入住 / 退房日期</label><input id="h2-dates" oninput="updateHotel(1,'dates',this.value)" placeholder="尚未填寫"></div>
+      </div>
+      <label>地址 / Google Maps 連結</label>
+      <input id="h2-addr" oninput="updateHotel(1,'addr',this.value)" placeholder="尚未填寫">
+      <label>備註</label>
+      <textarea id="h2-note" rows="2" oninput="updateHotel(1,'note',this.value)" placeholder="選填"></textarea>
+    </div>
+  </section>
+
+  <!-- TAB 2: 每日行程 -->
+  <section id="tab-itinerary" class="tab-panel">
+    <div class="day-scroll" id="day-timeline"></div>
+    <div class="card">
+      <div class="card-title">
+        <span id="current-day-title">Day 1 (12/29)</span>
+        <button class="btn btn-sm" onclick="addStop()">＋ 新增地點</button>
+      </div>
+      <label>當日住宿</label>
+      <input id="day-hotel-input" oninput="updateDayHotel(this.value)" placeholder="例如：Dream dwell">
+      <div id="stops-list" style="margin-top: 10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 交通 -->
+  <section id="tab-transport" class="tab-panel">
+    <div class="card">
+      <div class="card-title">交通筆記與乘車資訊</div>
+      <label>機場往返 / 地鐵券 / 西瓜卡備註</label>
+      <textarea id="transport-note" rows="8" oninput="updateTransport(this.value)" placeholder="紀錄成田機場進市區路線、Suica/PASMO、計程車叫車注意事項等..."></textarea>
+    </div>
+  </section>
+
+  <!-- TAB 4: 記帳 -->
+  <section id="tab-expense" class="tab-panel">
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="label">日幣總計 (JPY)</div>
+        <div class="val" id="sum-jpy">¥0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">台幣總計 (TWD)</div>
+        <div class="val" id="sum-twd">$0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">6人平分 (JPY/TWD)</div>
+        <div class="val" id="sum-split" style="font-size:0.82rem;">¥0 / $0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">新增花費</div>
+      <div class="grid-2">
+        <div><label>日期</label><input id="exp-date" placeholder="12/29"></div>
+        <div><label>項目名稱</label><input id="exp-item" placeholder="例如：晚餐、門票"></div>
+        <div>
+          <label>分類</label>
+          <select id="exp-cat" onchange="toggleCustomCat()">
+            <option value="餐飲">餐飲</option>
+            <option value="住宿">住宿</option>
+            <option value="門票">門票</option>
+            <option value="伴手禮">伴手禮</option>
+            <option value="交通">交通</option>
+            <option value="其他">自行輸入</option>
+          </select>
+        </div>
+        <div id="custom-cat-wrap" style="display:none;">
+          <label>自訂分類</label><input id="exp-cat-custom" placeholder="輸入分類名稱">
+        </div>
+        <div><label>金額</label><input id="exp-amount" type="number" min="0" placeholder="0"></div>
+        <div>
+          <label>幣別</label>
+          <select id="exp-currency">
+            <option value="JPY">JPY (日幣)</option>
+            <option value="TWD">TWD (台幣)</option>
+          </select>
+        </div>
+      </div>
+      <label>誰付款</label>
+      <input id="exp-payer" placeholder="輸入旅伴名字">
+      <button class="btn" style="width:100%;" onclick="addExpense()">新增一筆花費</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">花費明細</div>
+      <div id="expense-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 行李準備 -->
+  <section id="tab-packing" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>行李清單</span>
+        <span id="pack-progress-text" style="font-size:0.82rem; color:var(--muted);">0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="pack-progress-fill"></div></div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input id="pack-input" placeholder="新增物品（例如：護照、行動電源）" style="margin-bottom:0;" onkeydown="if(event.key==='Enter') addPackItem()">
+        <button class="btn" onclick="addPackItem()">新增</button>
+      </div>
+      <div id="pack-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: 打卡地點 -->
+  <section id="tab-spots" class="tab-panel">
+    <div class="card">
+      <div class="card-title">新增打卡 / 必去地點</div>
+      <div class="grid-2">
+        <div><label>地點名稱</label><input id="spot-name" placeholder="例如：渋谷スカイ"></div>
+        <div><label>照片網址（選填）</label><input id="spot-img" placeholder="https://..."></div>
+      </div>
+      <label>Google Maps 網址 / 備註</label>
+      <input id="spot-note" placeholder="貼上地圖連結或拍照重點">
+      <button class="btn" style="width:100%;" onclick="addSpot()">加入打卡清單</button>
+    </div>
+    <div id="spot-list"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('flight', this)"><span class="icon">✈️</span>航班住宿</button>
+  <button class="nav-btn" onclick="switchTab('itinerary', this)"><span class="icon">🗓️</span>行程</button>
+  <button class="nav-btn" onclick="switchTab('transport', this)"><span class="icon">🚃</span>交通</button>
+  <button class="nav-btn" onclick="switchTab('expense', this)"><span class="icon">💰</span>記帳</button>
+  <button class="nav-btn" onclick="switchTab('packing', this)"><span class="icon">🧳</span>行李</button>
+  <button class="nav-btn" onclick="switchTab('spots', this)"><span class="icon">📸</span>打卡</button>
+</nav>
+
+<div id="toast">已儲存</div>
+
+<script id="embedded-data" type="application/json">
+{
+  "flightOut": { "no": "", "date": "12/29", "dep": "", "arr": "", "note": "" },
+  "flightIn": { "no": "", "date": "1/5", "dep": "", "arr": "", "note": "" },
+  "hotels": [
+    { "name": "Dream dwell", "dates": "", "addr": "", "note": "" },
+    { "name": "", "dates": "", "addr": "", "note": "" }
+  ],
+  "transportNote": "",
+  "days": [
+    { "day": 1, "date": "12/29", "hotel": "Dream dwell", "stops": [{ "name": "永旺夢樂城（成田）", "time": "", "transport": "巴士 / 步行", "duration": "" }] },
+    { "day": 2, "date": "12/30", "hotel": "Dream dwell", "stops": [
+      { "name": "四股須賀神社", "time": "", "transport": "", "duration": "" },
+      { "name": "大耳狗樂園", "time": "", "transport": "", "duration": "" },
+      { "name": "新宿", "time": "", "transport": "", "duration": "" },
+      { "name": "甜品店", "time": "", "transport": "", "duration": "" }
+    ]},
+    { "day": 3, "date": "12/31", "hotel": "Dream dwell", "stops": [{ "name": "澀谷", "time": "", "transport": "", "duration": "" }] },
+    { "day": 4, "date": "1/1", "hotel": "Dream dwell", "stops": [
+      { "name": "淺草神社", "time": "", "transport": "", "duration": "" },
+      { "name": "秋葉原", "time": "", "transport": "", "duration": "" }
+    ]},
+    { "day": 5, "date": "1/2", "hotel": "Dream dwell", "stops": [{ "name": "鎌倉", "time": "", "transport": "", "duration": "" }] },
+    { "day": 6, "date": "1/3", "hotel": "Dream dwell", "stops": [
+      { "name": "joypolis", "time": "", "transport": "", "duration": "" },
+      { "name": "芝公園", "time": "", "transport": "", "duration": "" }
+    ]},
+    { "day": 7, "date": "1/4", "hotel": "Dream dwell", "stops": [{ "name": "東京迪士尼海洋", "time": "", "transport": "", "duration": "" }] },
+    { "day": 8, "date": "1/5", "hotel": "", "stops": [{ "name": "待定", "time": "", "transport": "", "duration": "" }] }
+  ],
+  "expenses": [],
+  "packing": [
+    { "text": "護照（確認效期6個月以上）", "done": false },
+    { "text": "日幣現金 / 信用卡", "done": false },
+    { "text": "行動電源 / 充電線", "done": false },
+    { "text": "保暖衣物 / 發熱衣", "done": false }
+  ],
+  "spots": []
+}
+</script>
+
+<script>
+  const STORAGE_KEY = 'tokyo_travel_notebook_v1';
+  let state;
+  let currentDayIdx = 0;
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { state = JSON.parse(saved); return; } catch (e) {}
+    }
+    state = JSON.parse(document.getElementById('embedded-data').textContent);
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Flight & Hotel
+  function renderFlightHotel() {
+    document.getElementById('f-out-no').value = state.flightOut.no || '';
+    document.getElementById('f-out-date').value = state.flightOut.date || '';
+    document.getElementById('f-out-dep').value = state.flightOut.dep || '';
+    document.getElementById('f-out-arr').value = state.flightOut.arr || '';
+    document.getElementById('f-out-note').value = state.flightOut.note || '';
+
+    document.getElementById('f-in-no').value = state.flightIn.no || '';
+    document.getElementById('f-in-date').value = state.flightIn.date || '';
+    document.getElementById('f-in-dep').value = state.flightIn.dep || '';
+    document.getElementById('f-in-arr').value = state.flightIn.arr || '';
+    document.getElementById('f-in-note').value = state.flightIn.note || '';
+
+    document.getElementById('h1-name').value = state.hotels[0]?.name || '';
+    document.getElementById('h1-dates').value = state.hotels[0]?.dates || '';
+    document.getElementById('h1-addr').value = state.hotels[0]?.addr || '';
+    document.getElementById('h1-note').value = state.hotels[0]?.note || '';
+
+    document.getElementById('h2-name').value = state.hotels[1]?.name || '';
+    document.getElementById('h2-dates').value = state.hotels[1]?.dates || '';
+    document.getElementById('h2-addr').value = state.hotels[1]?.addr || '';
+    document.getElementById('h2-note').value = state.hotels[1]?.note || '';
+
+    document.getElementById('transport-note').value = state.transportNote || '';
+  }
+
+  function updateField(group, key, val) {
+    state[group][key] = val;
+    saveState();
+  }
+  function updateHotel(idx, key, val) {
+    state.hotels[idx][key] = val;
+    saveState();
+  }
+  function updateTransport(val) {
+    state.transportNote = val;
+    saveState();
+  }
+
+  // Itinerary
+  function renderDayTimeline() {
+    const wrap = document.getElementById('day-timeline');
+    wrap.innerHTML = '';
+    state.days.forEach((d, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'day-chip' + (i === currentDayIdx ? ' active' : '');
+      chip.innerHTML = `<div class="d-num">Day ${d.day}</div><div class="d-date">${d.date}</div>`;
+      chip.onclick = () => { currentDayIdx = i; renderItinerary(); };
+      wrap.appendChild(chip);
+    });
+  }
+
+  function renderItinerary() {
+    renderDayTimeline();
+    const d = state.days[currentDayIdx];
+    document.getElementById('current-day-title').textContent = `Day ${d.day} (${d.date})`;
+    document.getElementById('day-hotel-input').value = d.hotel || '';
+    const list = document.getElementById('stops-list');
+    list.innerHTML = '';
+    d.stops.forEach((s, idx) => {
+      const el = document.createElement('div');
+      el.className = 'stop-item';
+      el.innerHTML = `
+        <div class="stop-header">
+          <span class="stop-badge">順序 ${idx + 1}</span>
+          <div class="stop-actions">
+            <button class="btn btn-outline btn-sm" onclick="moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn btn-outline btn-sm" onclick="moveStop(${idx}, 1)" ${idx === d.stops.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStop(${idx})">刪除</button>
+          </div>
+        </div>
+        <label>景點 / 地點名稱</label>
+        <input value="${escapeHtml(s.name)}" oninput="updateStop(${idx}, 'name', this.value)" placeholder="輸入景點名稱">
+        <div class="grid-2">
+          <div><label>時間（選填）</label><input value="${escapeHtml(s.time || '')}" oninput="updateStop(${idx}, 'time', this.value)" placeholder="例如：10:00"></div>
+          <div><label>交通方式</label><input value="${escapeHtml(s.transport || '')}" oninput="updateStop(${idx}, 'transport', this.value)" placeholder="地鐵 / 巴士 / 步行"></div>
+        </div>
+        <label>預計停留時間</label>
+        <input value="${escapeHtml(s.duration || '')}" oninput="updateStop(${idx}, 'duration', this.value)" placeholder="例如：2 小時">
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  function updateDayHotel(val) {
+    state.days[currentDayIdx].hotel = val;
+    saveState();
+  }
+  function addStop() {
+    state.days[currentDayIdx].stops.push({ name: "", time: "", transport: "", duration: "" });
+    saveState();
+    renderItinerary();
+  }
+  function updateStop(idx, key, val) {
+    state.days[currentDayIdx].stops[idx][key] = val;
+    saveState();
+  }
+  function moveStop(idx, dir) {
+    const arr = state.days[currentDayIdx].stops;
+    const target = idx + dir;
+    if (target < 0 || target >= arr.length) return;
+    [arr[idx], arr[target]] = [arr[target], arr[idx]];
+    saveState();
+    renderItinerary();
+  }
+  function deleteStop(idx) {
+    state.days[currentDayIdx].stops.splice(idx, 1);
+    saveState();
+    renderItinerary();
+  }
+
+  // Expenses
+  function toggleCustomCat() {
+    const isCustom = document.getElementById('exp-cat').value === '其他';
+    document.getElementById('custom-cat-wrap').style.display = isCustom ? 'block' : 'none';
+  }
+  function addExpense() {
+    const date = document.getElementById('exp-date').value.trim();
+    const item = document.getElementById('exp-item').value.trim();
+    const catSel = document.getElementById('exp-cat').value;
+    const cat = catSel === '其他' ? (document.getElementById('exp-cat-custom').value.trim() || '其他') : catSel;
+    const amount = parseFloat(document.getElementById('exp-amount').value);
+    const currency = document.getElementById('exp-currency').value;
+    const payer = document.getElementById('exp-payer').value.trim() || '未填寫';
+    if (!item || isNaN(amount) || amount <= 0) {
+      showToast('請輸入項目名稱與正確金額');
+      return;
+    }
+    state.expenses.unshift({ date, item, cat, amount, currency, payer });
+    saveState();
+    document.getElementById('exp-item').value = '';
+    document.getElementById('exp-amount').value = '';
+    renderExpenses();
+    showToast('已新增花費');
+  }
+  function deleteExpense(idx) {
+    state.expenses.splice(idx, 1);
+    saveState();
+    renderExpenses();
+  }
+  function renderExpenses() {
+    let jpy = 0, twd = 0;
+    const list = document.getElementById('expense-list');
+    list.innerHTML = state.expenses.length ? '' : '<p style="color:var(--muted); font-size:0.88rem; text-align:center;">目前還沒有記帳紀錄</p>';
+    state.expenses.forEach((e, idx) => {
+      if (e.currency === 'JPY') jpy += e.amount;
+      else twd += e.amount;
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = `
+        <div>
+          <div style="font-weight:700;">${escapeHtml(e.item)} <span class="stop-badge" style="font-size:0.7rem;">${escapeHtml(e.cat)}</span></div>
+          <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(e.date)} ・ 付款：${escapeHtml(e.payer)}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="color:var(--primary-dark);">${e.currency === 'JPY' ? '¥' : '$'}${e.amount.toLocaleString()}</strong>
+          <button class="btn btn-danger btn-sm" onclick="deleteExpense(${idx})">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('sum-jpy').textContent = '¥' + jpy.toLocaleString();
+    document.getElementById('sum-twd').textContent = '$' + twd.toLocaleString();
+    document.getElementById('sum-split').textContent = `¥${Math.round(jpy/6).toLocaleString()} / $${Math.round(twd/6).toLocaleString()}`;
+  }
+
+  // Packing
+  function addPackItem() {
+    const inp = document.getElementById('pack-input');
+    const text = inp.value.trim();
+    if (!text) return;
+    state.packing.push({ text, done: false });
+    inp.value = '';
+    saveState();
+    renderPacking();
+  }
+  function togglePack(idx) {
+    state.packing[idx].done = !state.packing[idx].done;
+    saveState();
+    renderPacking();
+  }
+  function deletePack(idx) {
+    state.packing.splice(idx, 1);
+    saveState();
+    renderPacking();
+  }
+  function renderPacking() {
+    const list = document.getElementById('pack-list');
+    list.innerHTML = '';
+    let doneCount = 0;
+    state.packing.forEach((p, idx) => {
+      if (p.done) doneCount++;
+      const row = document.createElement('div');
+      row.className = 'check-row' + (p.done ? ' done' : '');
+      row.innerHTML = `
+        <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePack(${idx})">
+        <span class="check-text">${escapeHtml(p.text)}</span>
+        <button class="btn btn-danger btn-sm" onclick="deletePack(${idx})">✕</button>
+      `;
+      list.appendChild(row);
+    });
+    const total = state.packing.length;
+    document.getElementById('pack-progress-text').textContent = `${doneCount} / ${total}`;
+    document.getElementById('pack-progress-fill').style.width = total ? `${(doneCount/total)*100}%` : '0%';
+  }
+
+  // Spots
+  function addSpot() {
+    const name = document.getElementById('spot-name').value.trim();
+    const img = document.getElementById('spot-img').value.trim();
+    const note = document.getElementById('spot-note').value.trim();
+    if (!name) { showToast('請輸入地點名稱'); return; }
+    state.spots.push({ name, img, note });
+    document.getElementById('spot-name').value = '';
+    document.getElementById('spot-img').value = '';
+    document.getElementById('spot-note').value = '';
+    saveState();
+    renderSpots();
+    showToast('已加入打卡地點');
+  }
+  function deleteSpot(idx) {
+    state.spots.splice(idx, 1);
+    saveState();
+    renderSpots();
+  }
+  function renderSpots() {
+    const list = document.getElementById('spot-list');
+    list.innerHTML = state.spots.length ? '' : '<div class="card card-dashed" style="text-align:center; color:var(--muted);">尚未新增打卡地點</div>';
+    state.spots.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-title">
+          <span>${escapeHtml(s.name)}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteSpot(${idx})">刪除</button>
+        </div>
+        ${s.img ? `<img src="${escapeHtml(s.img)}" style="width:100%; border-radius:12px; margin-bottom:8px; max-height:220px; object-fit:cover;" alt="">` : ''}
+        <div style="font-size:0.88rem; color:var(--muted); word-break:break-all;">${escapeHtml(s.note)}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // Export latest HTML with embedded data
+  function exportHTML() {
+    const dataScript = document.getElementById('embedded-data');
+    dataScript.textContent = '\n' + JSON.stringify(state, null, 2) + '\n';
+    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已下載最新 index.html，覆蓋上傳即可更新');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  loadState();
+  renderFlightHotel();
+  renderItinerary();
+  renderExpenses();
+  renderPacking();
+  renderSpots();
+</script>
+</body>
+</html>
