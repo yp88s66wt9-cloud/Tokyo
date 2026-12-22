@@ -37,7 +37,6 @@
       min-height: 100vh;
     }
 
-    /* 頂部標題列 */
     header {
       position: sticky;
       top: 0;
@@ -84,7 +83,6 @@
       box-shadow: 1px 1px 0 var(--soft-blue);
     }
 
-    /* 天數分頁 */
     .day-tabs {
       display: flex;
       gap: 8px;
@@ -118,7 +116,6 @@
       color: var(--accent);
     }
 
-    /* 主內容區 */
     main {
       max-width: 600px;
       margin: 0 auto;
@@ -176,7 +173,6 @@
       font-weight: 700;
     }
 
-    /* 交通分類標籤顏色 */
     .fare-tag {
       padding: 3px 9px;
       border-radius: 10px;
@@ -202,7 +198,6 @@
       border: 1px solid #b7eb8f;
     }
 
-    /* 行程卡片 */
     .card {
       background: var(--paper);
       border: 2px solid var(--soft-blue);
@@ -224,7 +219,6 @@
       border-radius: 2px;
     }
 
-    /* 視覺化垂直路線時間軸 */
     .route-timeline {
       display: flex;
       flex-direction: column;
@@ -352,7 +346,6 @@
       border-color: #f2c4c8;
     }
 
-    /* 空狀態 */
     .empty {
       text-align: center;
       padding: 40px 20px;
@@ -362,7 +355,6 @@
       color: #6b89a8;
     }
 
-    /* 懸浮新增按鈕 */
     .fab {
       position: fixed;
       right: 18px;
@@ -380,7 +372,6 @@
       z-index: 30;
     }
 
-    /* 彈窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -441,7 +432,6 @@
       gap: 6px;
     }
 
-    /* 彈窗內的動態轉乘路段編輯區 */
     .legs-container {
       background: #f4f9ff;
       border: 2px dashed var(--soft-blue);
@@ -471,6 +461,12 @@
       grid-template-columns: 1fr 44px;
       gap: 6px;
       align-items: center;
+    }
+    .auto-tip {
+      font-size: 0.72rem;
+      color: #389e0d;
+      margin-top: 4px;
+      display: none;
     }
     .btn-add-leg {
       width: 100%;
@@ -575,16 +571,14 @@
       <h3 id="modalTitle">新增交通行程</h3>
       <input type="hidden" id="editIndex" value="-1">
 
-      <!-- 動態路線與轉乘編輯器 -->
       <div class="legs-container">
         <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px; color:var(--ink);">
-          🗺 路線與轉乘設定（可自由新增轉乘段）
+          🗺 路線與轉乘設定（輸入站名自動配對路線✨）
         </div>
         <div id="legsEditor"></div>
         <button type="button" class="btn-add-leg" onclick="addLegRow()">＋ 新增轉乘路段</button>
       </div>
 
-      <!-- 價格區分：地下鐵 / 私鐵 / JR -->
       <div class="form-row-3">
         <div class="form-group">
           <label style="color:#096dd9;">🚇 地下鐵 (¥)</label>
@@ -641,8 +635,7 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    // ★★★ 每次更新 GitHub 資料時，把這個數字 +1，朋友的手機就會自動載入最新版 ★★★
-    const DATA_VERSION = 3;
+    const DATA_VERSION = 4;
 
     // 完整東京鐵路線清單與官方代表色
     const RAIL_LINES = [
@@ -690,6 +683,57 @@
       ]}
     ];
 
+    // ★★★ 車站 → 經過鐵路線對照表（用於自動配對）★★★
+    const STATION_LINES = {
+      '京成立石': ['京成押上線 (KS)'],
+      '四ツ木': ['京成押上線 (KS)'],
+      '八廣': ['京成押上線 (KS)'],
+      '青砥': ['京成押上線 (KS)', '京成本線 (KS)'],
+      '押上': ['京成押上線 (KS)', '都營淺草線 (A)', '半藏門線 (Z)', '東武晴空塔線 (TS)'],
+      '晴空塔': ['東武晴空塔線 (TS)'],
+      '淺草': ['都營淺草線 (A)', '銀座線 (G)', '東武晴空塔線 (TS)'],
+      '淺草橋': ['都營淺草線 (A)', 'JR 中央・總武線 (JB)'],
+      '藏前': ['都營淺草線 (A)', '都營大江戶線 (E)'],
+      '人形町': ['都營淺草線 (A)', '日比谷線 (H)'],
+      '日本橋': ['都營淺草線 (A)', '銀座線 (G)', '東西線 (T)'],
+      '東銀座': ['都營淺草線 (A)', '日比谷線 (H)'],
+      '新橋': ['都營淺草線 (A)', '銀座線 (G)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '百合海鷗號 (U)'],
+      '大門': ['都營淺草線 (A)', '都營大江戶線 (E)'],
+      '三田': ['都營淺草線 (A)', '都營三田線 (I)'],
+      '泉岳寺': ['都營淺草線 (A)'],
+      '四ツ谷': ['JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', '丸ノ內線 (M)', '南北線 (N)'],
+      '水道橋': ['JR 中央・總武線 (JB)', '都營三田線 (I)'],
+      '御茶ノ水': ['JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', '丸ノ內線 (M)'],
+      '秋葉原': ['JR 中央・總武線 (JB)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '日比谷線 (H)'],
+      '新宿': ['JR 山手線 (JY)', 'JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '丸ノ內線 (M)', '都營新宿線 (S)', '都營大江戶線 (E)', '小田急小田原線 (OH)', '京王線 (KO)'],
+      '赤阪見付': ['丸ノ內線 (M)', '銀座線 (G)'],
+      '赤坂見附': ['丸ノ內線 (M)', '銀座線 (G)'],
+      '銀座': ['銀座線 (G)', '丸ノ內線 (M)', '日比谷線 (H)'],
+      '上野': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '銀座線 (G)', '日比谷線 (H)', '京成 Skyliner', '京成本線 (KS)'],
+      '京成上野': ['京成本線 (KS)', '京成 Skyliner'],
+      '日暮里': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '京成本線 (KS)', '京成 Skyliner'],
+      '東京': ['JR 山手線 (JY)', 'JR 中央線快速 (JC)', 'JR 京濱東北線 (JK)', 'JR 橫須賀線 (JO)', 'JR 京葉線 (JE)', '丸ノ內線 (M)', 'JR 成田特快 N\'EX'],
+      '澀谷': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '半藏門線 (Z)', '銀座線 (G)', '副都心線 (F)', '東急東橫線 (TY)', '東急田園都市線 (DT)'],
+      '渋谷': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '半藏門線 (Z)', '銀座線 (G)', '副都心線 (F)', '東急東橫線 (TY)', '東急田園都市線 (DT)'],
+      '表參道': ['半藏門線 (Z)', '銀座線 (G)', '千代田線 (C)'],
+      '原宿': ['JR 山手線 (JY)'],
+      '明治神宮前': ['千代田線 (C)', '副都心線 (F)'],
+      '池袋': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '丸ノ內線 (M)', '有樂町線 (Y)', '副都心線 (F)'],
+      '代官山': ['東急東橫線 (TY)'],
+      '中目黑': ['東急東橫線 (TY)', '日比谷線 (H)'],
+      '自由之丘': ['東急東橫線 (TY)'],
+      '六本木': ['日比谷線 (H)', '都營大江戶線 (E)'],
+      '惠比壽': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '日比谷線 (H)'],
+      '築地': ['日比谷線 (H)'],
+      '品川': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', 'JR 橫須賀線 (JO)'],
+      '濱松町': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '東京單軌電車 (MO)'],
+      '台場': ['百合海鷗號 (U)'],
+      '豐洲': ['有樂町線 (Y)', '百合海鷗號 (U)'],
+      '舞濱': ['JR 京葉線 (JE)'],
+      '成田機場': ['京成 Skyliner', '京成本線 (KS)', 'JR 成田特快 N\'EX'],
+      '羽田機場': ['東京單軌電車 (MO)']
+    };
+
     // 扁平化查詢表
     const LINE_COLOR_MAP = {};
     RAIL_LINES.forEach(g => g.items.forEach(i => { LINE_COLOR_MAP[i.name] = i.color; }));
@@ -707,8 +751,38 @@
       return html;
     }
 
-    // ★★★ 你要貼回 GitHub 覆蓋的地方就是下面 DEFAULT_DATA ★★★
-    // legs 陣列代表每一段搭車與轉乘
+    // 讓兩站自動配對共同路線
+    function autoMatchLine(inputEl) {
+      const box = inputEl.closest('.leg-box');
+      const from = box.querySelector('.leg-from').value.trim();
+      const to = box.querySelector('.leg-to').value.trim();
+      const selectEl = box.querySelector('.leg-line');
+      const colorEl = box.querySelector('.leg-color');
+      const tipEl = box.querySelector('.auto-tip');
+
+      const fromLines = STATION_LINES[from] || [];
+      const toLines = STATION_LINES[to] || [];
+
+      let matchedLine = '';
+      if (from && to && fromLines.length > 0 && toLines.length > 0) {
+        // 找出兩站共同經過的路線
+        const common = fromLines.filter(l => toLines.includes(l));
+        if (common.length > 0) matchedLine = common[0];
+      } else if (from && fromLines.length === 1 && !to) {
+        // 只輸入單一站且只有一條路線時，先幫忙預選
+        matchedLine = fromLines[0];
+      }
+
+      if (matchedLine && LINE_COLOR_MAP[matchedLine]) {
+        selectEl.value = matchedLine;
+        colorEl.value = LINE_COLOR_MAP[matchedLine];
+        tipEl.textContent = `✨ 已自動配對：${matchedLine}`;
+        tipEl.style.display = 'block';
+      } else {
+        tipEl.style.display = 'none';
+      }
+    }
+
     const DEFAULT_DATA = [
       { items: [] },
       {
@@ -790,8 +864,8 @@
       }
     ];
 
-    const STORAGE_KEY = 'japan_transit_data_v3';
-    const VER_KEY = 'japan_transit_ver_v3';
+    const STORAGE_KEY = 'japan_transit_data_v4';
+    const VER_KEY = 'japan_transit_ver_v4';
     let days = [];
     let currentDay = 0;
 
@@ -812,7 +886,6 @@
     }
 
     function render() {
-      // 渲染天數分頁
       const tabsEl = document.getElementById('dayTabs');
       tabsEl.innerHTML = '';
       days.forEach((_, idx) => {
@@ -833,7 +906,6 @@
       };
       tabsEl.appendChild(addBtn);
 
-      // 渲染標題與分類總費用
       document.getElementById('currentDayTitle').textContent = `第 ${currentDay + 1} 天`;
       const items = days[currentDay].items || [];
       let sumMetro = 0, sumPrivate = 0, sumJr = 0;
@@ -851,7 +923,6 @@
         <span class="fare-tag fare-jr">🚆 JR ¥${sumJr}</span>
       `;
 
-      // 渲染卡片
       const listEl = document.getElementById('itineraryList');
       listEl.innerHTML = '';
       if (items.length === 0) {
@@ -862,14 +933,12 @@
       items.forEach((it, idx) => {
         const legs = it.legs && it.legs.length > 0 ? it.legs : [{ from: it.from || '', to: it.to || '', line: it.line || '', color: it.color || '#4a90d9' }];
         
-        // 建立垂直時間軸路線 HTML
         let timelineHtml = `<div class="route-timeline">`;
         legs.forEach((leg, lIdx) => {
           const c = leg.color || '#4a90d9';
           const isFirst = lIdx === 0;
           const isLast = lIdx === legs.length - 1;
 
-          // 出發站點 / 轉乘站點
           timelineHtml += `
             <div class="step-row">
               <div class="step-track">
@@ -888,7 +957,6 @@
             </div>
           `;
 
-          // 最後一站
           if (isLast) {
             timelineHtml += `
               <div class="step-row">
@@ -904,7 +972,6 @@
         });
         timelineHtml += `</div>`;
 
-        // 費用標籤
         const m = Number(it.costMetro) || 0;
         const p = Number(it.costPrivate) || 0;
         const j = Number(it.costJr) || 0;
@@ -932,12 +999,10 @@
       });
     }
 
-    // 動態新增轉乘路段列
     function addLegRow(data = null) {
       const container = document.getElementById('legsEditor');
       const count = container.querySelectorAll('.leg-box').length;
       
-      // 自動帶入前一段的「抵達站」作為新轉乘段的「出發站」
       let autoFrom = '';
       if (!data && count > 0) {
         const lastToInput = container.querySelectorAll('.leg-to')[count - 1];
@@ -957,8 +1022,8 @@
           ${count > 0 ? `<button type="button" class="btn-sm del" style="padding:1px 6px;" onclick="removeLegRow(this)">移除</button>` : ''}
         </div>
         <div class="form-row" style="margin-bottom:6px;">
-          <input type="text" class="leg-from" placeholder="出發站（例：京成立石）" value="${escapeHtml(fromVal)}">
-          <input type="text" class="leg-to" placeholder="抵達站（例：押上）" value="${escapeHtml(toVal)}">
+          <input type="text" class="leg-from" list="stationSuggestions" placeholder="出發站（例：京成立石）" value="${escapeHtml(fromVal)}" oninput="autoMatchLine(this)">
+          <input type="text" class="leg-to" list="stationSuggestions" placeholder="抵達站（例：押上）" value="${escapeHtml(toVal)}" oninput="autoMatchLine(this)">
         </div>
         <div class="leg-line-row">
           <select class="leg-line" onchange="onLineSelect(this)">
@@ -966,6 +1031,7 @@
           </select>
           <input type="color" class="leg-color" value="${colorVal}" style="height:36px; padding:2px; border-radius:8px; border:2px solid var(--soft-blue);">
         </div>
+        <div class="auto-tip"></div>
       `;
       container.appendChild(div);
     }
@@ -984,6 +1050,18 @@
         const colorInput = selectEl.closest('.leg-line-row').querySelector('.leg-color');
         colorInput.value = LINE_COLOR_MAP[val];
       }
+      selectEl.closest('.leg-box').querySelector('.auto-tip').style.display = 'none';
+    }
+
+    function initStationDatalist() {
+      const dl = document.createElement('datalist');
+      dl.id = 'stationSuggestions';
+      Object.keys(STATION_LINES).forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        dl.appendChild(opt);
+      });
+      document.body.appendChild(dl);
     }
 
     function openItemModal(idx = -1) {
@@ -1109,6 +1187,7 @@
       }[s]));
     }
 
+    initStationDatalist();
     loadData();
     render();
   </script>
