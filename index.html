@@ -635,7 +635,7 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    const DATA_VERSION = 4;
+    const DATA_VERSION = 5;
 
     // 完整東京鐵路線清單與官方代表色
     const RAIL_LINES = [
@@ -683,38 +683,50 @@
       ]}
     ];
 
-    // ★★★ 車站 → 經過鐵路線對照表（用於自動配對）★★★
+    // 站名正規化（處理常見異體字／表記差異）
+    const STATION_ALIASES = {
+      '赤坂見附': '赤阪見付',
+      '渋谷': '澀谷',
+      '四谷': '四ツ谷',
+      '御茶ノ水': '御茶之水',
+      '中目黒': '中目黑',
+      '恵比寿': '惠比壽',
+      '浜離宮': '濱離宮',
+      '浜松町': '濱松町',
+      '豊洲': '豐洲',
+      '押上〈スカイツリー前〉': '押上',
+      '京成上野': '上野'
+    };
+
+    // 修正後資料庫：補齊直通運轉關係（都營淺草線 ↔ 京成押上線、半藏門線 ↔ 東急田園都市線等）與主要轉乘站路線
     const STATION_LINES = {
-      '京成立石': ['京成押上線 (KS)'],
-      '四ツ木': ['京成押上線 (KS)'],
-      '八廣': ['京成押上線 (KS)'],
-      '青砥': ['京成押上線 (KS)', '京成本線 (KS)'],
+      '京成立石': ['京成押上線 (KS)', '都營淺草線 (A)'],
+      '四ツ木': ['京成押上線 (KS)', '都營淺草線 (A)'],
+      '八廣': ['京成押上線 (KS)', '都營淺草線 (A)'],
+      '青砥': ['京成押上線 (KS)', '京成本線 (KS)', '都營淺草線 (A)'],
       '押上': ['京成押上線 (KS)', '都營淺草線 (A)', '半藏門線 (Z)', '東武晴空塔線 (TS)'],
       '晴空塔': ['東武晴空塔線 (TS)'],
-      '淺草': ['都營淺草線 (A)', '銀座線 (G)', '東武晴空塔線 (TS)'],
-      '淺草橋': ['都營淺草線 (A)', 'JR 中央・總武線 (JB)'],
-      '藏前': ['都營淺草線 (A)', '都營大江戶線 (E)'],
-      '人形町': ['都營淺草線 (A)', '日比谷線 (H)'],
-      '日本橋': ['都營淺草線 (A)', '銀座線 (G)', '東西線 (T)'],
-      '東銀座': ['都營淺草線 (A)', '日比谷線 (H)'],
-      '新橋': ['都營淺草線 (A)', '銀座線 (G)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '百合海鷗號 (U)'],
-      '大門': ['都營淺草線 (A)', '都營大江戶線 (E)'],
-      '三田': ['都營淺草線 (A)', '都營三田線 (I)'],
-      '泉岳寺': ['都營淺草線 (A)'],
+      '淺草': ['都營淺草線 (A)', '銀座線 (G)', '東武晴空塔線 (TS)', '京成押上線 (KS)'],
+      '淺草橋': ['都營淺草線 (A)', 'JR 中央・總武線 (JB)', '京成押上線 (KS)'],
+      '藏前': ['都營淺草線 (A)', '都營大江戶線 (E)', '京成押上線 (KS)'],
+      '人形町': ['都營淺草線 (A)', '日比谷線 (H)', '京成押上線 (KS)'],
+      '日本橋': ['都營淺草線 (A)', '銀座線 (G)', '東西線 (T)', '京成押上線 (KS)'],
+      '東銀座': ['都營淺草線 (A)', '日比谷線 (H)', '京成押上線 (KS)'],
+      '新橋': ['都營淺草線 (A)', '銀座線 (G)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '百合海鷗號 (U)', '京成押上線 (KS)'],
+      '大門': ['都營淺草線 (A)', '都營大江戶線 (E)', '京成押上線 (KS)'],
+      '三田': ['都營淺草線 (A)', '都營三田線 (I)', '京成押上線 (KS)'],
+      '泉岳寺': ['都營淺草線 (A)', '京成押上線 (KS)'],
       '四ツ谷': ['JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', '丸ノ內線 (M)', '南北線 (N)'],
       '水道橋': ['JR 中央・總武線 (JB)', '都營三田線 (I)'],
-      '御茶ノ水': ['JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', '丸ノ內線 (M)'],
+      '御茶之水': ['JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', '丸ノ內線 (M)'],
       '秋葉原': ['JR 中央・總武線 (JB)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '日比谷線 (H)'],
       '新宿': ['JR 山手線 (JY)', 'JR 中央・總武線 (JB)', 'JR 中央線快速 (JC)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '丸ノ內線 (M)', '都營新宿線 (S)', '都營大江戶線 (E)', '小田急小田原線 (OH)', '京王線 (KO)'],
       '赤阪見付': ['丸ノ內線 (M)', '銀座線 (G)'],
-      '赤坂見附': ['丸ノ內線 (M)', '銀座線 (G)'],
       '銀座': ['銀座線 (G)', '丸ノ內線 (M)', '日比谷線 (H)'],
       '上野': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '銀座線 (G)', '日比谷線 (H)', '京成 Skyliner', '京成本線 (KS)'],
-      '京成上野': ['京成本線 (KS)', '京成 Skyliner'],
       '日暮里': ['JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '京成本線 (KS)', '京成 Skyliner'],
       '東京': ['JR 山手線 (JY)', 'JR 中央線快速 (JC)', 'JR 京濱東北線 (JK)', 'JR 橫須賀線 (JO)', 'JR 京葉線 (JE)', '丸ノ內線 (M)', 'JR 成田特快 N\'EX'],
       '澀谷': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '半藏門線 (Z)', '銀座線 (G)', '副都心線 (F)', '東急東橫線 (TY)', '東急田園都市線 (DT)'],
-      '渋谷': ['JR 山手線 (JY)', 'JR 埼京線 (JA)', 'JR 湘南新宿線 (JS)', '半藏門線 (Z)', '銀座線 (G)', '副都心線 (F)', '東急東橫線 (TY)', '東急田園都市線 (DT)'],
       '表參道': ['半藏門線 (Z)', '銀座線 (G)', '千代田線 (C)'],
       '原宿': ['JR 山手線 (JY)'],
       '明治神宮前': ['千代田線 (C)', '副都心線 (F)'],
@@ -734,9 +746,20 @@
       '羽田機場': ['東京單軌電車 (MO)']
     };
 
-    // 扁平化查詢表
+    // 直通運轉群組（同一群組視為可直通，不需視為不同路線交集失敗）
+    const THROUGH_GROUPS = [
+      ['京成押上線 (KS)', '都營淺草線 (A)'],
+      ['半藏門線 (Z)', '東急田園都市線 (DT)'],
+      ['副都心線 (F)', '東急東橫線 (TY)']
+    ];
+
     const LINE_COLOR_MAP = {};
     RAIL_LINES.forEach(g => g.items.forEach(i => { LINE_COLOR_MAP[i.name] = i.color; }));
+
+    function normalizeStation(name) {
+      const trimmed = (name || '').trim();
+      return STATION_ALIASES[trimmed] || trimmed;
+    }
 
     function buildLineOptionsHtml(selectedName = '') {
       let html = `<option value="">-- 請選擇鐵路線 --</option>`;
@@ -751,11 +774,10 @@
       return html;
     }
 
-    // 讓兩站自動配對共同路線
     function autoMatchLine(inputEl) {
       const box = inputEl.closest('.leg-box');
-      const from = box.querySelector('.leg-from').value.trim();
-      const to = box.querySelector('.leg-to').value.trim();
+      const from = normalizeStation(box.querySelector('.leg-from').value);
+      const to = normalizeStation(box.querySelector('.leg-to').value);
       const selectEl = box.querySelector('.leg-line');
       const colorEl = box.querySelector('.leg-color');
       const tipEl = box.querySelector('.auto-tip');
@@ -764,19 +786,38 @@
       const toLines = STATION_LINES[to] || [];
 
       let matchedLine = '';
+      let isThrough = false;
+
       if (from && to && fromLines.length > 0 && toLines.length > 0) {
-        // 找出兩站共同經過的路線
         const common = fromLines.filter(l => toLines.includes(l));
-        if (common.length > 0) matchedLine = common[0];
+        if (common.length > 0) {
+          matchedLine = common[0];
+          isThrough =
+            (from.includes('京成') || from === '京成立石' || from === '青砥' || from === '押上') &&
+            (toLines.includes('都營淺草線 (A)') && fromLines.includes('京成押上線 (KS)')) ||
+            (to.includes('京成') || to === '京成立石' || to === '青砥' || to === '押上') &&
+            (fromLines.includes('都營淺草線 (A)') && toLines.includes('京成押上線 (KS)'));
+        } else {
+          for (const group of THROUGH_GROUPS) {
+            const fHit = fromLines.find(l => group.includes(l));
+            const tHit = toLines.find(l => group.includes(l));
+            if (fHit && tHit) {
+              matchedLine = fHit;
+              isThrough = true;
+              break;
+            }
+          }
+        }
       } else if (from && fromLines.length === 1 && !to) {
-        // 只輸入單一站且只有一條路線時，先幫忙預選
         matchedLine = fromLines[0];
       }
 
       if (matchedLine && LINE_COLOR_MAP[matchedLine]) {
         selectEl.value = matchedLine;
         colorEl.value = LINE_COLOR_MAP[matchedLine];
-        tipEl.textContent = `✨ 已自動配對：${matchedLine}`;
+        tipEl.textContent = isThrough
+          ? `✨ 已自動配對（直通運轉）：${matchedLine}`
+          : `✨ 已自動配對：${matchedLine}`;
         tipEl.style.display = 'block';
       } else {
         tipEl.style.display = 'none';
@@ -864,8 +905,8 @@
       }
     ];
 
-    const STORAGE_KEY = 'japan_transit_data_v4';
-    const VER_KEY = 'japan_transit_ver_v4';
+    const STORAGE_KEY = 'japan_transit_data_v5';
+    const VER_KEY = 'japan_transit_ver_v5';
     let days = [];
     let currentDay = 0;
 
@@ -932,7 +973,7 @@
 
       items.forEach((it, idx) => {
         const legs = it.legs && it.legs.length > 0 ? it.legs : [{ from: it.from || '', to: it.to || '', line: it.line || '', color: it.color || '#4a90d9' }];
-        
+
         let timelineHtml = `<div class="route-timeline">`;
         legs.forEach((leg, lIdx) => {
           const c = leg.color || '#4a90d9';
@@ -1002,7 +1043,7 @@
     function addLegRow(data = null) {
       const container = document.getElementById('legsEditor');
       const count = container.querySelectorAll('.leg-box').length;
-      
+
       let autoFrom = '';
       if (!data && count > 0) {
         const lastToInput = container.querySelectorAll('.leg-to')[count - 1];
