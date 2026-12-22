@@ -619,8 +619,8 @@
         <strong>更新給朋友看的方法：</strong><br>
         1. 點下方「一鍵複製 JSON」。<br>
         2. 打開 GitHub 的 <code>index.html</code> 按編輯。<br>
-        3. 找到 <code>DEFAULT_DATA = [...]</code> 整段貼上覆蓋。<br>
-        4. 把 <code>DATA_VERSION</code> 的數字 <strong>+1</strong>（朋友打開就會自動更新！）。
+        3. 找到 <code><<< PASTE HERE: DEFAULT_DATA JSON >>></code> 整段貼上覆蓋。<br>
+        4. 把 <code><<< PASTE HERE: DATA_VERSION (+1) >>></code> 的數字 <strong>+1</strong>（朋友打開就會自動更新！）。
       </div>
       <div class="form-group" style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-primary" onclick="copyJsonData()">📋 一鍵複製最新 JSON（貼回 GitHub）</button>
@@ -635,7 +635,9 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    const DATA_VERSION = 8;
+    // <<< PASTE HERE: DATA_VERSION (+1) >>>
+    const DATA_VERSION = 9;
+    // <<< END PASTE: DATA_VERSION >>>
 
     // 完整東京、迪士尼、湘南/江之島鐵路線清單與官方代表色
     const RAIL_LINES = [
@@ -706,6 +708,7 @@
       '湘南江ノ島': '湘南江之島',
       '七里ガ浜': '七里濱',
       '藤沢': '藤澤',
+      '戸塚': '戶塚',
       'ディズニーランド': '東京迪士尼樂園站',
       '迪士尼樂園': '東京迪士尼樂園站',
       'ディズニーシー': '東京迪士尼海洋站',
@@ -766,7 +769,9 @@
       '羽田機場': ['東京單軌電車 (MO)'],
       '藤澤': ['JR 東海道本線 (JT)', '小田急江之島線 (OE)', '江之島電鐵 (EN)', 'JR 湘南新宿線 (JS)'],
       '大船': ['JR 東海道本線 (JT)', 'JR 橫須賀線 (JO)', 'JR 京濱東北線 (JK)', '湘南單軌電車'],
+      '戶塚': ['JR 東海道本線 (JT)', 'JR 橫須賀線 (JO)', 'JR 湘南新宿線 (JS)'],
       '鎌倉': ['江之島電鐵 (EN)', 'JR 橫須賀線 (JO)'],
+      '鎌倉高校前': ['江之島電鐵 (EN)'],
       '長谷': ['江之島電鐵 (EN)'],
       '極樂寺': ['江之島電鐵 (EN)'],
       '七里濱': ['江之島電鐵 (EN)'],
@@ -852,89 +857,322 @@
       }
     }
 
+    // <<< PASTE HERE: DEFAULT_DATA JSON >>>
     const DEFAULT_DATA = [
-      { items: [] },
       {
-        items: [
+        "items": []
+      },
+      {
+        "items": [
           {
-            legs: [
-              { from: '京成立石', to: '淺草橋', line: '京成押上線 (KS)', color: '#005BAC' },
-              { from: '淺草橋', to: '四ツ谷', line: 'JR 中央・總武線 (JB)', color: '#D4A017' }
+            "legs": [
+              {
+                "from": "京成立石",
+                "to": "淺草橋",
+                "line": "京成押上線 (KS)",
+                "color": "#005BAC"
+              },
+              {
+                "from": "淺草橋",
+                "to": "四ツ谷",
+                "line": "JR 中央・總武線 (JB)",
+                "color": "#D4A017"
+              }
             ],
-            costMetro: 0, costPrivate: 345, costJr: 199, duration: '約40分鐘', spots: ''
+            "costMetro": 0,
+            "costPrivate": 345,
+            "costJr": 199,
+            "duration": "約40分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '四ツ谷', to: '水道橋', line: 'JR 中央・總武線 (JB)', color: '#D4A017' }
+            "legs": [
+              {
+                "from": "四ツ谷",
+                "to": "水道橋",
+                "line": "JR 中央・總武線 (JB)",
+                "color": "#D4A017"
+              }
             ],
-            costMetro: 0, costPrivate: 0, costJr: 199, duration: '約10分鐘', spots: ''
+            "costMetro": 0,
+            "costPrivate": 0,
+            "costJr": 199,
+            "duration": "約10分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '水道橋', to: '新宿', line: 'JR 中央・總武線 (JB)', color: '#D4A017' }
+            "legs": [
+              {
+                "from": "水道橋",
+                "to": "新宿",
+                "line": "JR 中央・總武線 (JB)",
+                "color": "#D4A017"
+              }
             ],
-            costMetro: 0, costPrivate: 0, costJr: 209, duration: '約10分鐘', spots: ''
+            "costMetro": 0,
+            "costPrivate": 0,
+            "costJr": 209,
+            "duration": "約10分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '新宿', to: '赤阪見付', line: '丸ノ內線 (M)', color: '#F62E36' },
-              { from: '赤阪見付', to: '新橋', line: '銀座線 (G)', color: '#FF9500' }
+            "legs": [
+              {
+                "from": "新宿",
+                "to": "赤阪見付",
+                "line": "丸ノ內線 (M)",
+                "color": "#F62E36"
+              },
+              {
+                "from": "赤阪見付",
+                "to": "新橋",
+                "line": "銀座線 (G)",
+                "color": "#FF9500"
+              }
             ],
-            costMetro: 209, costPrivate: 0, costJr: 0, duration: '約20分鐘', spots: ''
+            "costMetro": 209,
+            "costPrivate": 0,
+            "costJr": 0,
+            "duration": "約20分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '新橋', to: '京成立石', line: '都營淺草線 (A)', color: '#E85298' }
+            "legs": [
+              {
+                "from": "新橋",
+                "to": "京成立石",
+                "line": "都營淺草線 (A)",
+                "color": "#E85298"
+              }
             ],
-            costMetro: 0, costPrivate: 387, costJr: 0, duration: '約半小時', spots: ''
+            "costMetro": 0,
+            "costPrivate": 387,
+            "costJr": 0,
+            "duration": "約半小時",
+            "spots": ""
           }
         ]
       },
       {
-        items: [
+        "items": [
           {
-            legs: [
-              { from: '京成立石', to: '押上', line: '京成押上線 (KS)', color: '#005BAC' },
-              { from: '押上', to: '澀谷', line: '半藏門線 (Z)', color: '#8F76D6' }
+            "legs": [
+              {
+                "from": "京成立石",
+                "to": "押上",
+                "line": "京成押上線 (KS)",
+                "color": "#005BAC"
+              },
+              {
+                "from": "押上",
+                "to": "澀谷",
+                "line": "半藏門線 (Z)",
+                "color": "#8F76D6"
+              }
             ],
-            costMetro: 252, costPrivate: 167, costJr: 0, duration: '約45分鐘', spots: ''
+            "costMetro": 252,
+            "costPrivate": 167,
+            "costJr": 0,
+            "duration": "約45分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '澀谷', to: '押上', line: '半藏門線 (Z)', color: '#8F76D6' },
-              { from: '押上', to: '京成立石', line: '京成押上線 (KS)', color: '#005BAC' }
+            "legs": [
+              {
+                "from": "澀谷",
+                "to": "押上",
+                "line": "半藏門線 (Z)",
+                "color": "#8F76D6"
+              },
+              {
+                "from": "押上",
+                "to": "京成立石",
+                "line": "京成押上線 (KS)",
+                "color": "#005BAC"
+              }
             ],
-            costMetro: 252, costPrivate: 167, costJr: 0, duration: '約45分鐘（原路返回）', spots: ''
+            "costMetro": 252,
+            "costPrivate": 167,
+            "costJr": 0,
+            "duration": "約45分鐘（原路返回）",
+            "spots": ""
           }
         ]
       },
       {
-        items: [
+        "items": [
           {
-            legs: [
-              { from: '京成立石', to: '淺草', line: '京成押上線 (KS)', color: '#005BAC' }
+            "legs": [
+              {
+                "from": "京成立石",
+                "to": "淺草",
+                "line": "京成押上線 (KS)",
+                "color": "#005BAC"
+              }
             ],
-            costMetro: 0, costPrivate: 350, costJr: 0, duration: '約10分鐘', spots: ''
+            "costMetro": 0,
+            "costPrivate": 350,
+            "costJr": 0,
+            "duration": "約10分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '淺草', to: '淺草橋', line: '都營淺草線 (A)', color: '#E85298' },
-              { from: '淺草橋', to: '秋葉原', line: 'JR 中央・總武線 (JB)', color: '#D4A017' }
+            "legs": [
+              {
+                "from": "淺草",
+                "to": "淺草橋",
+                "line": "都營淺草線 (A)",
+                "color": "#E85298"
+              },
+              {
+                "from": "淺草橋",
+                "to": "秋葉原",
+                "line": "JR 中央・總武線 (JB)",
+                "color": "#D4A017"
+              }
             ],
-            costMetro: 178, costPrivate: 0, costJr: 155, duration: '約15分鐘', spots: ''
+            "costMetro": 178,
+            "costPrivate": 0,
+            "costJr": 155,
+            "duration": "約15分鐘",
+            "spots": ""
           },
           {
-            legs: [
-              { from: '秋葉原', to: '人形町', line: '日比谷線 (H)', color: '#8E8E85' }
+            "legs": [
+              {
+                "from": "秋葉原",
+                "to": "人形町",
+                "line": "日比谷線 (H)",
+                "color": "#8E8E85"
+              }
             ],
-            costMetro: 178, costPrivate: 0, costJr: 0, duration: '3分鐘', spots: ''
+            "costMetro": 178,
+            "costPrivate": 0,
+            "costJr": 0,
+            "duration": "3分鐘",
+            "spots": ""
           }
         ]
+      },
+      {
+        "items": [
+          {
+            "legs": [
+              {
+                "from": "京成立石",
+                "to": "新橋",
+                "line": "京成押上線 (KS)",
+                "color": "#005bac"
+              },
+              {
+                "from": "新橋",
+                "to": "藤澤",
+                "line": "JR 東海道本線 (JT)",
+                "color": "#f37021"
+              },
+              {
+                "from": "藤澤",
+                "to": "片瀨江之島",
+                "line": "小田急江之島線 (OE)",
+                "color": "#0075c2"
+              }
+            ],
+            "costMetro": 0,
+            "costPrivate": 554,
+            "costJr": 902,
+            "duration": "2小時",
+            "spots": "前往鎌倉，吃鬆餅"
+          },
+          {
+            "legs": [
+              {
+                "from": "江之島",
+                "to": "鎌倉高校前",
+                "line": "江之島電鐵 (EN)",
+                "color": "#007934"
+              }
+            ],
+            "costMetro": 0,
+            "costPrivate": 200,
+            "costJr": 0,
+            "duration": "5分鐘",
+            "spots": ""
+          },
+          {
+            "legs": [
+              {
+                "from": "鎌倉高校前",
+                "to": "鎌倉",
+                "line": "江之島電鐵 (EN)",
+                "color": "#007934"
+              }
+            ],
+            "costMetro": 0,
+            "costPrivate": 260,
+            "costJr": 0,
+            "duration": "20分鐘",
+            "spots": ""
+          },
+          {
+            "legs": [
+              {
+                "from": "鎌倉",
+                "to": "七里濱",
+                "line": "江之島電鐵 (EN)",
+                "color": "#007934"
+              }
+            ],
+            "costMetro": 0,
+            "costPrivate": 260,
+            "costJr": 0,
+            "duration": "16分鐘",
+            "spots": ""
+          },
+          {
+            "legs": [
+              {
+                "from": "七里濱",
+                "to": "鎌倉",
+                "line": "江之島電鐵 (EN)",
+                "color": "#007934"
+              },
+              {
+                "from": "鎌倉",
+                "to": "戶塚",
+                "line": "JR 東海道本線 (JT)",
+                "color": "#f37021"
+              },
+              {
+                "from": "戶塚",
+                "to": "新橋",
+                "line": "JR 東海道本線 (JT)",
+                "color": "#f37021"
+              },
+              {
+                "from": "新橋",
+                "to": "京成立石",
+                "line": "都營淺草線 (A)",
+                "color": "#e85298"
+              }
+            ],
+            "costMetro": 387,
+            "costPrivate": 260,
+            "costJr": 902,
+            "duration": "2小時",
+            "spots": ""
+          }
+        ]
+      },
+      {
+        "items": []
       }
     ];
+    // <<< END PASTE: DEFAULT_DATA >>>
 
-    const STORAGE_KEY = 'japan_transit_data_v8';
-    const VER_KEY = 'japan_transit_ver_v8';
+    // <<< PASTE HERE: STORAGE_KEY / VER_KEY (同步版本號) >>>
+    const STORAGE_KEY = 'japan_transit_data_v9';
+    const VER_KEY = 'japan_transit_ver_v9';
+    // <<< END PASTE: STORAGE_KEY / VER_KEY >>>
     let days = [];
     let currentDay = 0;
 
