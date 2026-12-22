@@ -394,7 +394,7 @@
       border: 3px solid var(--accent);
       border-radius: 22px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       max-height: 92vh;
       overflow-y: auto;
       padding: 18px;
@@ -522,6 +522,20 @@
       line-height: 1.5;
       margin-bottom: 10px;
     }
+    .full-code-box {
+      width: 100%;
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      background: #f4f9ff;
+      color: var(--ink);
+      border: 2px solid var(--soft-blue);
+      border-radius: 12px;
+      padding: 10px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
     .toast {
       position: fixed;
       bottom: 80px;
@@ -616,19 +630,19 @@
     </div>
   </div>
 
-  <!-- 設定 / 同步彈窗 -->
+  <!-- 設定 / 同步彈窗（直接產生整份可覆蓋的 HTML 程式碼） -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>⚙ 分享給朋友 / 備份</h3>
+      <h3>⚙ 整份備份 / 覆蓋更新</h3>
       <div class="sync-note">
-        <strong>更新給朋友看的方法：</strong><br>
-        1. 點下方「一鍵複製 JSON」。<br>
-        2. 打開 GitHub 的 <code>index.html</code> 按編輯。<br>
-        3. 找到 <code>DEFAULT_DATA = [...]</code> 整段貼上覆蓋。<br>
-        4. 把 <code>DATA_VERSION</code> 的數字 <strong>+1</strong>（朋友打開就會自動更新！）。
+        <strong>覆蓋更新給朋友看的方法：</strong><br>
+        1. 點下方「一鍵複製整份 HTML 程式碼」（或直接全選下方框內內容）。<br>
+        2. 打開 GitHub 的 <code>index.html</code> 全選貼上覆蓋。<br>
+        3. Commit 儲存後，朋友重新整理就會自動載入最新行程（版號已自動 +1）。
       </div>
+      <textarea class="full-code-box" id="fullHtmlOutput" readonly onclick="this.select()"></textarea>
       <div class="form-group" style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn-primary" onclick="copyJsonData()">📋 一鍵複製最新 JSON（貼回 GitHub）</button>
+        <button class="btn-primary" onclick="copyFullHtmlCode()">📋 一鍵複製整份 HTML 程式碼</button>
         <button class="btn-secondary" onclick="resetToDefault()">🔄 還原為 GitHub 預設行程</button>
       </div>
       <div class="modal-actions">
@@ -640,7 +654,7 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    const DATA_VERSION = 10;
+    const DATA_VERSION = 11;
 
     // 完整東京、迪士尼、湘南/江之島鐵路線清單與官方代表色
     const RAIL_LINES = [
@@ -744,6 +758,11 @@
         toKamakura: '鎌倉方向',
         toFujisawa: '藤澤方向',
         defaultDir: '鎌倉／藤澤方向'
+      },
+      'JR 京葉線 (JE)': {
+        toEast: '蘇我／海濱幕張／舞濱方向',
+        toWest: '東京方向',
+        defaultDir: '蘇我／舞濱方向'
       }
     };
 
@@ -783,7 +802,7 @@
       }
       if (line === '日比谷線 (H)') {
         if (['秋葉原', '上野', '北千住'].includes(to)) return cfg.toNorth;
-        if (['人形町', '銀座', '中目黑'].includes(to)) return cfg.toSouth;
+        if (['人形町', '銀座', '中目黑', '八町堀'].includes(to)) return cfg.toSouth;
       }
       if (line === 'JR 東海道本線 (JT)') {
         if (['藤澤', '戶塚', '大船', '小田原'].includes(to)) return cfg.toSouth;
@@ -796,6 +815,10 @@
       if (line === '江之島電鐵 (EN)') {
         if (['鎌倉', '鎌倉高校前', '七里濱', '長谷', '極樂寺'].includes(to)) return cfg.toKamakura;
         if (['藤澤', '江之島'].includes(to)) return cfg.toFujisawa;
+      }
+      if (line === 'JR 京葉線 (JE)') {
+        if (['舞濱', '海濱幕張', '蘇我'].includes(to)) return cfg.toEast;
+        if (['東京'].includes(to)) return cfg.toWest;
       }
       return cfg.defaultDir || '';
     }
@@ -819,6 +842,7 @@
       '七里ガ浜': '七里濱',
       '藤沢': '藤澤',
       '戸塚': '戶塚',
+      '八丁堀': '八町堀',
       'ディズニーランド': '東京迪士尼樂園站',
       '迪士尼樂園': '東京迪士尼樂園站',
       'ディズニーシー': '東京迪士尼海洋站',
@@ -839,6 +863,7 @@
       '淺草橋': ['都營淺草線 (A)', 'JR 中央・總武線 (JB)', '京成押上線 (KS)'],
       '藏前': ['都營淺草線 (A)', '都營大江戶線 (E)', '京成押上線 (KS)'],
       '人形町': ['都營淺草線 (A)', '日比谷線 (H)', '京成押上線 (KS)'],
+      '八町堀': ['日比谷線 (H)', 'JR 京葉線 (JE)'],
       '日本橋': ['都營淺草線 (A)', '銀座線 (G)', '東西線 (T)', '京成押上線 (KS)'],
       '東銀座': ['都營淺草線 (A)', '日比谷線 (H)', '京成押上線 (KS)'],
       '新橋': ['JR 東海道本線 (JT)', '都營淺草線 (A)', '銀座線 (G)', 'JR 山手線 (JY)', 'JR 京濱東北線 (JK)', '百合海鷗號 (U)', '京成押上線 (KS)'],
@@ -1274,11 +1299,42 @@
       },
       {
         "items": []
+      },
+      {
+        "items": [
+          {
+            "legs": [
+              {
+                "from": "京成立石",
+                "to": "人形町",
+                "line": "京成押上線 (KS)",
+                "color": "#005bac"
+              },
+              {
+                "from": "人形町",
+                "to": "八町堀",
+                "line": "日比谷線 (H)",
+                "color": "#8e8e85"
+              },
+              {
+                "from": "八町堀",
+                "to": "舞濱",
+                "line": "JR 京葉線 (JE)",
+                "color": "#c9252f"
+              }
+            ],
+            "costMetro": 317,
+            "costPrivate": 167,
+            "costJr": 253,
+            "duration": "1小時",
+            "spots": "不能用一日卷"
+          }
+        ]
       }
     ];
 
-    const STORAGE_KEY = 'japan_transit_data_v10';
-    const VER_KEY = 'japan_transit_ver_v10';
+    const STORAGE_KEY = 'japan_transit_data_v11';
+    const VER_KEY = 'japan_transit_ver_v11';
     let days = [];
     let currentDay = 0;
 
@@ -1560,7 +1616,20 @@
       }
     }
 
+    function buildFullHtmlBackup() {
+      const nextVersion = DATA_VERSION + 1;
+      const jsonStr = JSON.stringify(days, null, 2);
+      const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const escapedJson = jsonStr.replace(/<\/script>/gi, '<\\/script>');
+      return rawHtml
+        .replace(/const DATA_VERSION = \d+;/, `const DATA_VERSION = ${nextVersion};`)
+        .replace(/const STORAGE_KEY = 'japan_transit_data_v\d+';/, `const STORAGE_KEY = 'japan_transit_data_v${nextVersion}';`)
+        .replace(/const VER_KEY = 'japan_transit_ver_v\d+';/, `const VER_KEY = 'japan_transit_ver_v${nextVersion}';`)
+        .replace(/const DEFAULT_DATA = \[[\s\S]*?\n    \];/, `const DEFAULT_DATA = ${escapedJson};`);
+    }
+
     function openSettings() {
+      document.getElementById('fullHtmlOutput').value = buildFullHtmlBackup();
       document.getElementById('settingsModal').classList.add('open');
     }
 
@@ -1568,12 +1637,16 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    function copyJsonData() {
-      const text = JSON.stringify(days, null, 2);
+    function copyFullHtmlCode() {
+      const text = buildFullHtmlBackup();
+      document.getElementById('fullHtmlOutput').value = text;
       navigator.clipboard.writeText(text).then(() => {
-        showToast('已複製 JSON！貼回 GitHub 的 DEFAULT_DATA 即可');
+        showToast(`已複製整份 HTML（v${DATA_VERSION + 1}）！貼上覆蓋 GitHub 即可`);
       }).catch(() => {
-        prompt('請手動全選複製以下內容：', text);
+        const ta = document.getElementById('fullHtmlOutput');
+        ta.focus();
+        ta.select();
+        showToast('請直接複製框內整份程式碼！');
       });
     }
 
@@ -1582,6 +1655,7 @@
         days = JSON.parse(JSON.stringify(DEFAULT_DATA));
         currentDay = 0;
         saveData();
+        document.getElementById('fullHtmlOutput').value = buildFullHtmlBackup();
         closeModal('settingsModal');
         render();
         showToast('已還原為預設行程！');
