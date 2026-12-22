@@ -131,9 +131,6 @@
       border-radius: 18px;
       padding: 12px 16px;
       margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       box-shadow: 3px 3px 0 rgba(74, 144, 217, 0.2);
       position: relative;
     }
@@ -149,6 +146,13 @@
       border-radius: 3px;
     }
 
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
     .summary-day {
       font-size: 1.1rem;
       font-weight: 700;
@@ -160,6 +164,42 @@
       background: var(--accent-light);
       padding: 4px 10px;
       border-radius: 12px;
+    }
+
+    .summary-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--grid);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* 交通分類標籤顏色 */
+    .fare-tag {
+      padding: 3px 9px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .fare-metro {
+      background: #e6f4ff;
+      color: #096dd9;
+      border: 1px solid #91caff;
+    }
+    .fare-private {
+      background: #fff0f6;
+      color: #c41d7f;
+      border: 1px solid #ffadd2;
+    }
+    .fare-jr {
+      background: #f6ffed;
+      color: #389e0d;
+      border: 1px solid #b7eb8f;
     }
 
     /* 行程卡片 */
@@ -220,10 +260,11 @@
     .meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px;
       font-size: 0.85rem;
-      margin-top: 6px;
+      margin-top: 8px;
       color: #4f6d8a;
+      align-items: center;
     }
 
     .meta-pill {
@@ -231,6 +272,7 @@
       padding: 3px 9px;
       border-radius: 10px;
       border: 1px dashed var(--soft-blue);
+      font-weight: 700;
     }
 
     .transfer-box {
@@ -359,6 +401,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
 
     .modal-actions {
       display: flex;
@@ -425,10 +472,17 @@
 
   <main>
     <div class="summary-card">
-      <div class="summary-day" id="currentDayTitle">第 1 天</div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div class="summary-cost" id="dayTotalCost">¥0</div>
-        <button class="btn-sm del" onclick="deleteCurrentDay()" title="刪除此天">刪除此天</button>
+      <div class="summary-top">
+        <div class="summary-day" id="currentDayTitle">第 1 天</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="summary-cost" id="dayTotalCost">總計 ¥0</div>
+          <button class="btn-sm del" onclick="deleteCurrentDay()" title="刪除此天">刪除此天</button>
+        </div>
+      </div>
+      <div class="summary-breakdown" id="dayBreakdown">
+        <span class="fare-tag fare-metro">🚇 地下鐵 ¥0</span>
+        <span class="fare-tag fare-private">🚃 私鐵 ¥0</span>
+        <span class="fare-tag fare-jr">🚆 JR ¥0</span>
       </div>
     </div>
 
@@ -480,15 +534,25 @@
         <input type="text" id="transferInfo" placeholder="例：淺草橋轉 JR 中央總武線">
       </div>
 
-      <div class="form-row">
+      <!-- 價格區分：地下鐵 / 私鐵 / JR -->
+      <div class="form-row-3">
         <div class="form-group">
-          <label>費用 (日圓數字)</label>
-          <input type="number" id="cost" placeholder="例：345">
+          <label style="color:#096dd9;">🚇 地下鐵 (¥)</label>
+          <input type="number" id="costMetro" placeholder="0">
         </div>
         <div class="form-group">
-          <label>預估時間</label>
-          <input type="text" id="duration" placeholder="例：約40分鐘">
+          <label style="color:#c41d7f;">🚃 私鐵 (¥)</label>
+          <input type="number" id="costPrivate" placeholder="0">
         </div>
+        <div class="form-group">
+          <label style="color:#389e0d;">🚆 JR (¥)</label>
+          <input type="number" id="costJr" placeholder="0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>預估時間</label>
+        <input type="text" id="duration" placeholder="例：約40分鐘">
       </div>
 
       <div class="form-group">
@@ -528,7 +592,7 @@
 
   <script>
     // ★★★ 每次更新 GitHub 資料時，把這個數字 +1，朋友的手機就會自動載入最新版 ★★★
-    const DATA_VERSION = 1;
+    const DATA_VERSION = 2;
 
     // 路線對應顏色字典
     const LINE_COLORS = {
@@ -546,36 +610,37 @@
     };
 
     // ★★★ 你要貼回 GitHub 覆蓋的地方就是下面 DEFAULT_DATA ★★★
+    // 價格欄位：costMetro(地下鐵)、costPrivate(私鐵)、costJr(JR)
     const DEFAULT_DATA = [
       {
         items: []
       },
       {
         items: [
-          { from: '京成立石', to: '淺草橋 → 四ツ谷', line: '京成押上線 / JR', color: '#005BAC', transfer: '淺草橋轉 JR（345 + 199）', cost: 544, duration: '約40分鐘', spots: '' },
-          { from: '四ツ谷', to: '水道橋', line: 'JR中央・總武線', color: '#D4A017', transfer: '', cost: 199, duration: '約10分鐘', spots: '' },
-          { from: '水道橋', to: '新宿', line: 'JR中央・總武線', color: '#D4A017', transfer: '', cost: 209, duration: '約10分鐘', spots: '' },
-          { from: '新宿', to: '赤阪見付 → 新橋', line: '丸ノ內線 / 銀座線', color: '#F62E36', transfer: '赤阪見付轉銀座線', cost: 209, duration: '約20分鐘', spots: '' },
-          { from: '新橋', to: '京成立石', line: '都營淺草線 / 京成', color: '#E85298', transfer: '', cost: 387, duration: '約半小時', spots: '' }
+          { from: '京成立石', to: '淺草橋 → 四ツ谷', line: '京成押上線 / JR', color: '#005BAC', transfer: '淺草橋轉 JR', costMetro: 0, costPrivate: 345, costJr: 199, duration: '約40分鐘', spots: '' },
+          { from: '四ツ谷', to: '水道橋', line: 'JR中央・總武線', color: '#D4A017', transfer: '', costMetro: 0, costPrivate: 0, costJr: 199, duration: '約10分鐘', spots: '' },
+          { from: '水道橋', to: '新宿', line: 'JR中央・總武線', color: '#D4A017', transfer: '', costMetro: 0, costPrivate: 0, costJr: 209, duration: '約10分鐘', spots: '' },
+          { from: '新宿', to: '赤阪見付 → 新橋', line: '丸ノ內線 / 銀座線', color: '#F62E36', transfer: '赤阪見付轉銀座線', costMetro: 209, costPrivate: 0, costJr: 0, duration: '約20分鐘', spots: '' },
+          { from: '新橋', to: '京成立石', line: '都營淺草線 / 京成', color: '#E85298', transfer: '', costMetro: 0, costPrivate: 387, costJr: 0, duration: '約半小時', spots: '' }
         ]
       },
       {
         items: [
-          { from: '京成立石', to: '押上 → 澀谷', line: '京成押上線 / 半藏門線', color: '#8F76D6', transfer: '押上轉半藏門線（167 + 252）', cost: 419, duration: '約45分鐘', spots: '' },
-          { from: '澀谷', to: '京成立石', line: '半藏門線 / 京成', color: '#8F76D6', transfer: '原路返回', cost: 419, duration: '約45分鐘', spots: '' }
+          { from: '京成立石', to: '押上 → 澀谷', line: '京成押上線 / 半藏門線', color: '#8F76D6', transfer: '押上轉半藏門線', costMetro: 252, costPrivate: 167, costJr: 0, duration: '約45分鐘', spots: '' },
+          { from: '澀谷', to: '京成立石', line: '半藏門線 / 京成', color: '#8F76D6', transfer: '原路返回', costMetro: 252, costPrivate: 167, costJr: 0, duration: '約45分鐘', spots: '' }
         ]
       },
       {
         items: [
-          { from: '京成立石', to: '淺草', line: '京成 / 都營淺草線', color: '#E85298', transfer: '', cost: 350, duration: '約10分鐘', spots: '' },
-          { from: '淺草', to: '淺草橋 → 秋葉原', line: '都營淺草線 / JR總武線', color: '#D4A017', transfer: '淺草橋轉中央總武線（178 + 155）', cost: 333, duration: '約15分鐘', spots: '' },
-          { from: '秋葉原', to: '人形町', line: '日比谷線', color: '#8E8E85', transfer: '', cost: 178, duration: '3分鐘', spots: '' }
+          { from: '京成立石', to: '淺草', line: '京成 / 都營淺草線', color: '#E85298', transfer: '', costMetro: 0, costPrivate: 350, costJr: 0, duration: '約10分鐘', spots: '' },
+          { from: '淺草', to: '淺草橋 → 秋葉原', line: '都營淺草線 / JR總武線', color: '#D4A017', transfer: '淺草橋轉中央總武線', costMetro: 178, costPrivate: 0, costJr: 155, duration: '約15分鐘', spots: '' },
+          { from: '秋葉原', to: '人形町', line: '日比谷線', color: '#8E8E85', transfer: '', costMetro: 178, costPrivate: 0, costJr: 0, duration: '3分鐘', spots: '' }
         ]
       }
     ];
 
-    const STORAGE_KEY = 'japan_transit_data_v1';
-    const VER_KEY = 'japan_transit_ver';
+    const STORAGE_KEY = 'japan_transit_data_v2';
+    const VER_KEY = 'japan_transit_ver_v2';
     let days = [];
     let currentDay = 0;
 
@@ -617,11 +682,23 @@
       };
       tabsEl.appendChild(addBtn);
 
-      // 渲染標題與總費用
+      // 渲染標題與分類總費用
       document.getElementById('currentDayTitle').textContent = `第 ${currentDay + 1} 天`;
       const items = days[currentDay].items || [];
-      const total = items.reduce((sum, it) => sum + (Number(it.cost) || 0), 0);
-      document.getElementById('dayTotalCost').textContent = `本日交通 ¥${total}`;
+      let sumMetro = 0, sumPrivate = 0, sumJr = 0;
+      items.forEach(it => {
+        sumMetro += Number(it.costMetro) || 0;
+        sumPrivate += Number(it.costPrivate) || 0;
+        sumJr += Number(it.costJr) || 0;
+      });
+      const total = sumMetro + sumPrivate + sumJr;
+
+      document.getElementById('dayTotalCost').textContent = `總計 ¥${total}`;
+      document.getElementById('dayBreakdown').innerHTML = `
+        <span class="fare-tag fare-metro">🚇 地下鐵 ¥${sumMetro}</span>
+        <span class="fare-tag fare-private">🚃 私鐵 ¥${sumPrivate}</span>
+        <span class="fare-tag fare-jr">🚆 JR ¥${sumJr}</span>
+      `;
 
       // 渲染卡片
       const listEl = document.getElementById('itineraryList');
@@ -633,6 +710,16 @@
 
       items.forEach((it, idx) => {
         const color = it.color || '#4a90d9';
+        const m = Number(it.costMetro) || 0;
+        const p = Number(it.costPrivate) || 0;
+        const j = Number(it.costJr) || 0;
+
+        let fareBadges = '';
+        if (m > 0) fareBadges += `<span class="fare-tag fare-metro">🚇 地下鐵 ¥${m}</span>`;
+        if (p > 0) fareBadges += `<span class="fare-tag fare-private">🚃 私鐵 ¥${p}</span>`;
+        if (j > 0) fareBadges += `<span class="fare-tag fare-jr">🚆 JR ¥${j}</span>`;
+        if (!fareBadges) fareBadges = `<span class="meta-pill">💰 ¥0</span>`;
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
@@ -644,7 +731,7 @@
           </div>
           ${it.transfer ? `<div class="transfer-box">⇄ 轉乘：${escapeHtml(it.transfer)}</div>` : ''}
           <div class="meta-row">
-            <span class="meta-pill">💰 ¥${it.cost || 0}</span>
+            ${fareBadges}
             <span class="meta-pill">⏱ ${escapeHtml(it.duration || '-')}</span>
           </div>
           ${it.spots ? `<div class="spot-box">📍 景點：${escapeHtml(it.spots)}</div>` : ''}
@@ -677,7 +764,9 @@
         document.getElementById('lineName').value = it.line || '';
         document.getElementById('lineColor').value = it.color || '#005BAC';
         document.getElementById('transferInfo').value = it.transfer || '';
-        document.getElementById('cost').value = it.cost || '';
+        document.getElementById('costMetro').value = it.costMetro || '';
+        document.getElementById('costPrivate').value = it.costPrivate || '';
+        document.getElementById('costJr').value = it.costJr || '';
         document.getElementById('duration').value = it.duration || '';
         document.getElementById('spots').value = it.spots || '';
       } else {
@@ -687,7 +776,9 @@
         document.getElementById('lineName').value = '';
         document.getElementById('lineColor').value = '#005BAC';
         document.getElementById('transferInfo').value = '';
-        document.getElementById('cost').value = '';
+        document.getElementById('costMetro').value = '';
+        document.getElementById('costPrivate').value = '';
+        document.getElementById('costJr').value = '';
         document.getElementById('duration').value = '';
         document.getElementById('spots').value = '';
       }
@@ -702,7 +793,9 @@
         line: document.getElementById('lineName').value.trim(),
         color: document.getElementById('lineColor').value,
         transfer: document.getElementById('transferInfo').value.trim(),
-        cost: Number(document.getElementById('cost').value) || 0,
+        costMetro: Number(document.getElementById('costMetro').value) || 0,
+        costPrivate: Number(document.getElementById('costPrivate').value) || 0,
+        costJr: Number(document.getElementById('costJr').value) || 0,
         duration: document.getElementById('duration').value.trim(),
         spots: document.getElementById('spots').value.trim()
       };
