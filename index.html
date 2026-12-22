@@ -268,6 +268,7 @@
     }
     .line-badge {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
       font-size: 0.75rem;
@@ -276,6 +277,10 @@
       padding: 2px 8px;
       border-radius: 10px;
       margin-top: 4px;
+    }
+    .dir-note {
+      opacity: 0.92;
+      font-weight: 500;
     }
     .transfer-pill {
       display: inline-block;
@@ -619,8 +624,8 @@
         <strong>更新給朋友看的方法：</strong><br>
         1. 點下方「一鍵複製 JSON」。<br>
         2. 打開 GitHub 的 <code>index.html</code> 按編輯。<br>
-        3. 找到 <code><<< PASTE HERE: DEFAULT_DATA JSON >>></code> 整段貼上覆蓋。<br>
-        4. 把 <code><<< PASTE HERE: DATA_VERSION (+1) >>></code> 的數字 <strong>+1</strong>（朋友打開就會自動更新！）。
+        3. 找到 <code>DEFAULT_DATA = [...]</code> 整段貼上覆蓋。<br>
+        4. 把 <code>DATA_VERSION</code> 的數字 <strong>+1</strong>（朋友打開就會自動更新！）。
       </div>
       <div class="form-group" style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-primary" onclick="copyJsonData()">📋 一鍵複製最新 JSON（貼回 GitHub）</button>
@@ -635,9 +640,7 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    // <<< PASTE HERE: DATA_VERSION (+1) >>>
-    const DATA_VERSION = 9;
-    // <<< END PASTE: DATA_VERSION >>>
+    const DATA_VERSION = 10;
 
     // 完整東京、迪士尼、湘南/江之島鐵路線清單與官方代表色
     const RAIL_LINES = [
@@ -689,6 +692,113 @@
         { name: '東京單軌電車 (MO)', color: '#0055A6' }
       ]}
     ];
+
+    // 路線搭乘方向對照（依路線與起迄站判斷）
+    const LINE_DIRECTIONS = {
+      '京成押上線 (KS)': {
+        toSubway: '羽田機場／西馬込／押上方向',
+        toKeisei: '成田機場／京成高砂方向',
+        defaultDir: '押上／羽田機場方向'
+      },
+      '都營淺草線 (A)': {
+        toKeisei: '押上／印旛日本醫大／成田機場方向',
+        toSouth: '西馬込／泉岳寺／羽田機場方向',
+        defaultDir: '押上／印旛日本醫大方向'
+      },
+      'JR 中央・總武線 (JB)': {
+        toWest: '三鷹／中野／新宿方向',
+        toEast: '千葉／秋葉原／津田沼方向',
+        defaultDir: '三鷹／新宿方向'
+      },
+      '丸ノ內線 (M)': {
+        toEast: '荻窪／新宿方向',
+        toSouth: '池袋／方南町方向',
+        defaultDir: '荻窪／池袋方向'
+      },
+      '銀座線 (G)': {
+        toSouth: '澀谷方向',
+        toNorth: '淺草方向',
+        defaultDir: '澀谷／淺草方向'
+      },
+      '半藏門線 (Z)': {
+        toWest: '中央林間／澀谷方向',
+        toEast: '押上／久喜／南栗橋方向',
+        defaultDir: '澀谷／押上方向'
+      },
+      '日比谷線 (H)': {
+        toNorth: '北千住／南千住方向',
+        toSouth: '中目黑方向',
+        defaultDir: '北千住／中目黑方向'
+      },
+      'JR 東海道本線 (JT)': {
+        toSouth: '小田原／熱海／藤澤方向',
+        toNorth: '東京／上野方向',
+        defaultDir: '小田原／東京方向'
+      },
+      '小田急江之島線 (OE)': {
+        toCoast: '片瀨江之島方向',
+        toNorth: '相模大野／新宿方向',
+        defaultDir: '片瀨江之島方向'
+      },
+      '江之島電鐵 (EN)': {
+        toKamakura: '鎌倉方向',
+        toFujisawa: '藤澤方向',
+        defaultDir: '鎌倉／藤澤方向'
+      }
+    };
+
+    function getDirectionText(leg) {
+      if (leg && leg.direction && String(leg.direction).trim()) {
+        return String(leg.direction).trim();
+      }
+      const line = (leg && leg.line) || '';
+      const from = normalizeStation(leg && leg.from);
+      const to = normalizeStation(leg && leg.to);
+      const cfg = LINE_DIRECTIONS[line];
+      if (!cfg) return '';
+
+      if (line === '京成押上線 (KS)') {
+        if (['淺草橋', '押上', '淺草', '人形町', '日本橋', '新橋', '泉岳寺'].includes(to)) return cfg.toSubway;
+        if (['青砥', '成田機場'].includes(to)) return cfg.toKeisei;
+      }
+      if (line === '都營淺草線 (A)') {
+        if (['京成立石', '押上', '淺草', '青砥', '成田機場'].includes(to)) return cfg.toKeisei;
+        if (['新橋', '泉岳寺', '羽田機場'].includes(to)) return cfg.toSouth;
+      }
+      if (line === 'JR 中央・總武線 (JB)') {
+        if (['四ツ谷', '新宿', '中野', '三鷹'].includes(to)) return cfg.toWest;
+        if (['秋葉原', '淺草橋', '千葉'].includes(to)) return cfg.toEast;
+      }
+      if (line === '丸ノ內線 (M)') {
+        if (['赤阪見付', '新宿', '荻窪'].includes(to)) return cfg.toEast;
+        return cfg.toSouth;
+      }
+      if (line === '銀座線 (G)') {
+        if (['新橋', '澀谷', '赤阪見付'].includes(to)) return cfg.toSouth;
+        if (['淺草', '上野'].includes(to)) return cfg.toNorth;
+      }
+      if (line === '半藏門線 (Z)') {
+        if (['澀谷', '表參道'].includes(to)) return cfg.toWest;
+        if (['押上'].includes(to)) return cfg.toEast;
+      }
+      if (line === '日比谷線 (H)') {
+        if (['秋葉原', '上野', '北千住'].includes(to)) return cfg.toNorth;
+        if (['人形町', '銀座', '中目黑'].includes(to)) return cfg.toSouth;
+      }
+      if (line === 'JR 東海道本線 (JT)') {
+        if (['藤澤', '戶塚', '大船', '小田原'].includes(to)) return cfg.toSouth;
+        if (['新橋', '東京', '品川'].includes(to)) return cfg.toNorth;
+      }
+      if (line === '小田急江之島線 (OE)') {
+        if (to === '片瀨江之島') return cfg.toCoast;
+        return cfg.toNorth;
+      }
+      if (line === '江之島電鐵 (EN)') {
+        if (['鎌倉', '鎌倉高校前', '七里濱', '長谷', '極樂寺'].includes(to)) return cfg.toKamakura;
+        if (['藤澤', '江之島'].includes(to)) return cfg.toFujisawa;
+      }
+      return cfg.defaultDir || '';
+    }
 
     // 站名正規化（處理常見異體字／表記差異）
     const STATION_ALIASES = {
@@ -857,7 +967,6 @@
       }
     }
 
-    // <<< PASTE HERE: DEFAULT_DATA JSON >>>
     const DEFAULT_DATA = [
       {
         "items": []
@@ -1167,12 +1276,9 @@
         "items": []
       }
     ];
-    // <<< END PASTE: DEFAULT_DATA >>>
 
-    // <<< PASTE HERE: STORAGE_KEY / VER_KEY (同步版本號) >>>
-    const STORAGE_KEY = 'japan_transit_data_v9';
-    const VER_KEY = 'japan_transit_ver_v9';
-    // <<< END PASTE: STORAGE_KEY / VER_KEY >>>
+    const STORAGE_KEY = 'japan_transit_data_v10';
+    const VER_KEY = 'japan_transit_ver_v10';
     let days = [];
     let currentDay = 0;
 
@@ -1245,6 +1351,7 @@
           const c = leg.color || '#4a90d9';
           const isFirst = lIdx === 0;
           const isLast = lIdx === legs.length - 1;
+          const dirText = getDirectionText(leg);
 
           timelineHtml += `
             <div class="step-row">
@@ -1258,7 +1365,7 @@
                   ${!isFirst ? `<span class="transfer-pill">⇄ 轉乘</span>` : ''}
                 </div>
                 <div>
-                  <span class="line-badge" style="background:${c};">🚃 ${escapeHtml(leg.line || '鐵路線')}</span>
+                  <span class="line-badge" style="background:${c};">🚃 ${escapeHtml(leg.line || '鐵路線')}${dirText ? ` <span class="dir-note">→ 往${escapeHtml(dirText)}</span>` : ''}</span>
                 </div>
               </div>
             </div>
